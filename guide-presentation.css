@@ -1,0 +1,16 @@
+.active-exhibit-guide{position:sticky;top:90px;z-index:35;display:flex;align-items:center;gap:14px;padding:12px 16px;margin:0 0 14px;background:#f6f8ef;border:1px solid #9caf9c;border-left:3px solid #3d6c53;border-radius:3px;color:#29473f;box-shadow:0 5px 14px #263d2812}
+.active-exhibit-guide .guide-current{flex:1;min-width:0;font-size:13px;line-height:1.7}
+.active-exhibit-guide small{display:block;color:#607561;font-size:10px;font-variant-numeric:tabular-nums}
+.active-exhibit-guide .guide-buttons{display:flex;flex-wrap:wrap;gap:6px;flex-shrink:0}
+.active-exhibit-guide button{min-height:36px;padding:6px 10px;border:1px solid #b7c7b6;border-radius:3px;background:#fafcf6;color:#36533f;font-size:12px;cursor:pointer}
+.active-exhibit-guide button[data-guide-next]{background:#315d44;color:#fff;border-color:#315d44}
+.active-exhibit-guide button:disabled{opacity:.4;cursor:default}
+.active-exhibit-guide button:focus-visible{outline:2px solid #557c5c;outline-offset:3px}
+body.precision-params-open .active-exhibit-guide{position:fixed;top:auto;left:auto;right:18px;bottom:18px;width:min(350px,calc(100vw - 36px));z-index:80;flex-direction:column;align-items:stretch;margin:0;box-sizing:border-box}
+body.precision-params-open .active-exhibit-guide .guide-buttons{justify-content:flex-end}
+body.precision-params-open:has(.active-exhibit-guide) .studio-side{padding-bottom:190px!important}
+body[data-page=model] .guide-focus{outline:2px solid #6a906b!important;outline-offset:4px!important;scroll-margin-top:210px;box-shadow:none!important}
+body[data-page=model] .analysis-panel .observations-heading{margin:18px 0 8px;color:#35583e;font-size:14px}
+.observation-record .sample-value{font-variant-numeric:tabular-nums;white-space:normal}
+.observation-record th,.observation-record td{white-space:normal}
+@media(max-width:760px){.active-exhibit-guide{top:62px;gap:8px;align-items:stretch;flex-direction:column;padding:10px 12px}.active-exhibit-guide .guide-current{font-size:12px}.active-exhibit-guide .guide-buttons{justify-content:flex-end}.active-exhibit-guide button{min-height:38px}body[data-page=model] .guide-focus{scroll-margin-top:230px}}

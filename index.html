@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#4c7d2c">
+  <title>东南大学 · 大学物理仿真实验平台</title>
+  <script>
+  (()=>{
+    const failed=[];
+    window.addEventListener('error',e=>{const tag=e.target?.tagName;if(tag==='SCRIPT'||tag==='LINK'&&e.target.rel==='stylesheet')failed.push(e.target.src||e.target.href);else if(e.target===window&&e.message)failed.push(e.message);},true);
+    document.addEventListener('DOMContentLoaded',()=>{
+      const complete=window.PHYSICS_MODELS?.length===48&&window.PhysicsStudio&&window.PhysicsLocale&&window.PhysicsScene&&window.PhysicsMechanisms&&window.PhysicsSculpture;
+      if(!failed.length&&complete)return;
+      window.PhysicsStartupErrors=failed;
+      if(window.PhysicsStudio?.state){PhysicsStudio.state.running=false;PhysicsStudio.state.page='loading-error';}
+      document.querySelector('.shell')?.setAttribute('inert','');document.querySelector('.skip-main')?.setAttribute('inert','');
+      let en=false;try{en=localStorage.getItem('physics-studio.locale')==='en'}catch{}
+      const layer=document.createElement('section');layer.id='physics-startup-error';layer.setAttribute('role','alert');layer.setAttribute('aria-labelledby','startup-title');
+      layer.style.cssText='position:fixed;inset:0;z-index:10000;display:grid;place-content:center;gap:18px;padding:32px;background:#f5f7f0;color:#294f3d;font:16px/1.8 Segoe UI,Microsoft YaHei,sans-serif';
+      const title=document.createElement('h1');title.id='startup-title';title.style.cssText='font-size:24px;margin:0';title.textContent=en?'Exhibition resources did not finish loading':'展厅资源尚未完整载入';
+      const text=document.createElement('p');text.style.margin='0';text.textContent=en?'Reload the page to open the complete exhibition.':'请重新载入页面，打开完整展厅。';
+      const button=document.createElement('button');button.type='button';button.id='startup-reload';button.textContent=en?'Reload exhibition':'重新载入展厅';button.style.cssText='justify-self:start;padding:10px 22px;border:0;border-radius:3px;background:#294f3d;color:white;font:inherit;cursor:pointer';button.onclick=()=>location.reload();
+      layer.append(title,text,button);document.body.append(layer);button.focus();
+    },{once:true});
+  })();
+  </script>
+  <link rel="icon" type="image/jpeg" href="assets/seu-emblem.jpg">
+  <link rel="stylesheet" href="studio.css?v=38-afb4ee11b113">
+  <link rel="stylesheet" href="seu-theme.css?v=38-afb4ee11b113">
+  <link rel="stylesheet" href="editorial.css?v=38-afb4ee11b113">
+  <link rel="stylesheet" href="interior.css?v=38-afb4ee11b113">
+  <link rel="stylesheet" href="precision.css?v=38-afb4ee11b113">
+  <link rel="stylesheet" href="exhibition.css?v=38-afb4ee11b113">
+  <link rel="stylesheet" href="publication.css?v=38-afb4ee11b113">
+  <link rel="stylesheet" href="electrical-exhibition.css?v=38-afb4ee11b113">
+  <link rel="stylesheet" href="studio-refinement.css?v=38-afb4ee11b113">
+<link rel="stylesheet" href="electron-museum.css?v=38-afb4ee11b113">
+<link rel="stylesheet" href="gallery-design.css?v=38-afb4ee11b113">
+<link rel="stylesheet" href="gallery-home.css?v=38-afb4ee11b113">
+<link rel="stylesheet" href="component-inspection.css?v=38-afb4ee11b113">
+<link rel="stylesheet" href="language.css?v=38-afb4ee11b113">
+<link rel="stylesheet" href="scientific-coordinates.css?v=38-afb4ee11b113">
+<link rel="stylesheet" href="scene-annotations.css?v=38-afb4ee11b113">
+<link rel="stylesheet" href="guide-presentation.css?v=38-afb4ee11b113">
+</head>
+<body>
+  <button class="skip-main" type="button" onclick="document.getElementById('app').focus()">跳到主要内容</button>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <button id="close-navigation" class="drawer-close" type="button" aria-label="关闭导航"><span data-icon="close"></span></button>
+      <a class="brand" href="#home" aria-label="物理仿真实验平台首页"><span class="brand-symbol">φ</span><span>物理仿真实验平台<span class="brand-sub">PHYSICS LABORATORY</span></span></a>
+      <div class="workspace-tag"><span class="status-dot"></span> SEU · PHYSICS LAB <span class="tag-version">01</span></div>
+      <nav class="main-nav" aria-label="主导航">
+        <button data-page="home" class="nav-button active"><span data-icon="home"></span>探索工作台</button>
+        <button data-page="library" class="nav-button"><span data-icon="grid"></span>全部模型<span class="nav-count" id="nav-count">—</span></button>
+        <button data-page="projects" class="nav-button"><span data-icon="folder"></span>我的项目</button>
+      </nav>
+      <div class="side-label">实验模块 / COLLECTION</div>
+      <div class="book-heading">上册 <span>力学 · 电磁学</span></div>
+      <nav id="upper-nav" class="chapter-nav" aria-label="上册章节"></nav>
+      <div class="book-heading lower-book">下册 <span>波 · 热 · 近代物理</span></div>
+      <nav id="lower-nav" class="chapter-nav" aria-label="下册章节"></nav>
+      <div class="side-bottom"><div><span class="status-dot"></span> 大学物理 · 交互仿真</div></div>
+    </aside>
+    <div class="main-shell">
+      <header class="topbar">
+        <div class="topbar-left"><button class="icon-button mobile-menu" id="menu-button" aria-controls="sidebar" aria-expanded="false" aria-label="展开或收起导航"><span data-icon="menu"></span></button><a class="university-brand" href="#home" aria-label="东南大学物理仿真实验平台"><span class="seu-seal"><img src="assets/seu-emblem.jpg" alt="东南大学校标"></span><span class="university-wordmark"><strong>东南大学</strong><small>SOUTHEAST UNIVERSITY</small></span></a><span class="header-divider"></span><span class="breadcrumb">PHYSICS LAB <span>/</span> <b id="crumb">探索</b></span></div>
+        <nav class="exhibition-nav" aria-label="展厅导航"><button data-page="home">探索首页</button><button data-page="library">交互实验</button><button data-page="projects">我的项目</button></nav><div class="top-actions"><button id="search-button" class="search-trigger"><span data-icon="search"></span><span>查找模型或物理概念</span><kbd>/</kbd></button><button class="icon-button" id="import-button" title="导入项目" aria-label="导入项目"><span data-icon="upload"></span></button><button class="avatar" id="help-button" aria-label="快速上手">?</button></div>
+      </header>
+      <main id="app" tabindex="-1"></main>
+      <footer class="footer"><span>东南大学 · 大学物理仿真实验平台 <i> / </i> 止于至善</span><span>《物理学》第七版 · 上下册核心模型</span></footer>
+    </div>
+  </div>
+  <input type="file" id="project-file" accept="application/json,.json" hidden>
+  <input type="file" id="csv-file" accept=".csv,.tsv,.txt,text/csv" hidden>
+  <dialog id="modal" aria-labelledby="modal-title"><div id="modal-content"></div></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script>window.PHYSICS_MODELS=[];</script>
+  <script src="models/upper.js?v=38-afb4ee11b113"></script>
+  <script src="models/waves-thermal.js?v=38-afb4ee11b113"></script>
+  <script src="models/modern.js?v=38-afb4ee11b113"></script>
+  <script src="presentation-upper.js?v=38-afb4ee11b113"></script>
+  <script src="presentation-waves.js?v=38-afb4ee11b113"></script>
+  <script src="presentation-modern.js?v=38-afb4ee11b113"></script>
+  <script src="scene-renderer.js?v=38-afb4ee11b113"></script>
+  <script src="scene-extras.js?v=38-afb4ee11b113"></script>
+  <script src="scene-complete.js?v=38-afb4ee11b113"></script><script src="scene-professional.js?v=38-afb4ee11b113"></script>
+  <script src="analysis-core.js?v=38-afb4ee11b113"></script>
+  <script src="spatial-previews.js?v=38-afb4ee11b113"></script><script src="precision-assets.js?v=38-afb4ee11b113"></script><script src="sculpture.js?v=38-afb4ee11b113"></script><script src="scene-keys.js?v=38-afb4ee11b113"></script><script src="mechanisms.js?v=38-afb4ee11b113"></script><script src="language-ui.js?v=38-afb4ee11b113"></script><script src="language-science.js?v=38-afb4ee11b113"></script><script src="language-models.js?v=38-afb4ee11b113"></script><script src="language-details.js?v=38-afb4ee11b113"></script>
+<script src="language-upper.js?v=38-afb4ee11b113"></script>
+<script src="language-waves.js?v=38-afb4ee11b113"></script>
+<script src="language-thermal-optics.js?v=38-afb4ee11b113"></script>
+<script src="language-modern.js?v=38-afb4ee11b113"></script>
+<script src="language-nuclear.js?v=38-afb4ee11b113"></script>
+<script src="language-results.js?v=38-afb4ee11b113"></script>
+<script src="language-apparatus.js?v=38-afb4ee11b113"></script>
+<script src="language-wave-apparatus.js?v=38-afb4ee11b113"></script>
+<script src="language-modern-apparatus.js?v=38-afb4ee11b113"></script>
+<script src="language-export.js?v=38-afb4ee11b113"></script>
+<script src="language-workflow.js?v=38-afb4ee11b113"></script>
+<script src="language-supplement.js?v=38-afb4ee11b113"></script><script src="language.js?v=38-afb4ee11b113"></script><script src="scene-annotations.js?v=38-afb4ee11b113"></script><script src="guide-routes.js?v=38-afb4ee11b113"></script>
+<script src="studio.js?v=38-afb4ee11b113"></script>
+</body>
+</html>

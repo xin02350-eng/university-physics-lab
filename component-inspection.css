@@ -1,0 +1,13 @@
+.precision-callout{cursor:zoom-in;pointer-events:auto}
+.precision-callout:hover,.precision-callout:focus-visible{background:#fff!important;border-color:#64816c!important;color:#254532!important;outline:2px solid #839f87;outline-offset:2px}
+.precision-part-inspector{position:absolute;z-index:12;bottom:17px;left:20px;max-width:calc(100% - 40px);display:flex;gap:18px;align-items:center;background:#fafcf7ed;border:1px solid #b9c9bb;border-radius:3px;padding:10px 12px;color:#294934;box-shadow:0 3px 15px #142e1710}
+.precision-part-inspector[hidden]{display:none!important}
+.precision-part-inspector strong{font:500 12px/1.5 'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+.precision-part-inspector small{display:block;font:10px/1.6 'Microsoft YaHei',sans-serif;color:#657c65;margin-top:3px}
+.precision-part-inspector small[hidden]{display:none}
+.precision-part-inspector button{border:1px solid #8ca68f;background:#f2f7ee;color:#33573e;padding:5px 9px;white-space:nowrap;font:11px/1.4 'Microsoft YaHei',sans-serif;border-radius:2px;cursor:pointer}
+body.part-inspection .sculpture-kind,body.part-inspection .museum-vector-key{display:none!important}
+body[data-page=model] .studio-head-actions :is(button,select):hover{background:#e3ece1!important;color:#294a35!important}
+.museum-quarter-turn{display:inline-flex;border:1px solid #aebfad;border-radius:2px;background:#f2f6ef;color:#426346;font:11px/1.5 'Microsoft YaHei',sans-serif;padding:6px 10px;cursor:pointer;grid-column:1/-1;justify-self:start}
+.museum-quarter-turn[hidden]{display:none!important}
+@media(max-width:760px){.precision-part-inspector{left:12px;bottom:12px;max-width:calc(100% - 24px);gap:10px;padding:8px 10px}.precision-part-inspector strong{font-size:11px}}

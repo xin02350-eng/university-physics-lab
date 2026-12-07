@@ -1,0 +1,24 @@
+.language-toggle{display:inline-flex;flex-shrink:0;align-items:stretch;gap:2px;min-height:40px;border:1px solid #afbeb2;border-radius:5px;background:#f3f5ef;color:#455f50;padding:3px;cursor:pointer;font:12px/1.5 'Segoe UI','Microsoft YaHei',sans-serif;white-space:nowrap}
+.language-toggle [data-language]{display:flex;align-items:center;justify-content:center;padding:5px 9px;border-radius:2px;font-weight:500}
+.language-toggle[data-locale=zh] [data-language=zh],.language-toggle[data-locale=en] [data-language=en]{background:#294f3d;color:#fffef8;font-weight:600;box-shadow:0 1px 2px #1d39221a}
+.language-toggle:hover{border-color:#58745f;background:#e9eee5}
+.language-toggle:focus-visible{outline:2px solid #416a52;outline-offset:3px}
+html[data-locale=en] body{font-family:'Segoe UI',Arial,sans-serif}
+html[data-locale=en] :is(.param-label,.field-label,.guide-step,.guide-intro,.museum-explain,.museum-control,.precision-callout b){font-family:'Segoe UI',Arial,sans-serif}
+html[data-locale=en] .param-label{line-height:1.5;align-items:flex-start}
+html[data-locale=en] .museum-story h2{font-family:'Segoe UI',sans-serif;line-height:1.2;font-size:30px;letter-spacing:-.02em}
+html[data-locale=en] .museum-explain{line-height:1.65}
+html[data-locale=en] .museum-control{line-height:1.5}
+html[data-locale=en] .precision-callout{white-space:normal;max-width:34%;text-align:left}
+html[data-locale=en] .studio-title h1{font-family:'Segoe UI',sans-serif;font-size:25px;line-height:1.25}
+html[data-locale=en] .optical-title h1{font-family:'Segoe UI',sans-serif!important;font-size:clamp(42px,4.2vw,65px)!important;letter-spacing:-.03em!important}
+html[data-locale=en] .optical-title .edition{letter-spacing:.04em}
+html[data-locale=en] :is(.spotlight-tabs button,.feature-tabs button,.museum-example,.lab-jumps button){letter-spacing:normal}
+html[data-locale=en] .mast{flex-wrap:wrap;gap:16px}
+html[data-locale=en] .mast .language-toggle{margin-left:auto}
+html[data-locale=en] .preset-choice{min-width:0;align-items:center}
+html[data-locale=en] .preset-choice span{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.4}
+html[data-locale=en] .preset-choice svg{flex-shrink:0}
+@media(max-width:760px){html[data-locale=en] .preset-choice{align-items:flex-start;min-height:68px}html[data-locale=en] .preset-choice span{font-size:11px}html[data-locale=en] .preset-choice small{flex-shrink:0}}
+@media(max-width:760px){.language-toggle{min-height:44px;font-size:11px}.language-toggle [data-language]{padding:6px 8px}html[data-locale=en] .studio-head{flex-wrap:wrap!important}html[data-locale=en] .studio-title{flex:1 1 100%}html[data-locale=en] .studio-head-actions{flex-wrap:wrap;width:100%}html[data-locale=en] .studio-title h1{font-size:20px}html[data-locale=en] .optical-title h1{font-size:40px!important}html[data-locale=en] .museum-story h2{font-size:28px}html[data-locale=en] .precision-callout{max-width:45%}}
+.presentation .language-toggle{border-color:#829688;background:#e9eee4;color:#36513f}

@@ -1,0 +1,95 @@
+.electrical-observation {
+ display:flex;
+ flex:0 0 auto;
+ align-items:center;
+ gap:1rem 2rem;
+ padding:.7rem 1.15rem;
+ border-block:1px solid #d3d9c9;
+ color:#294a39;
+ background:#f5f6ec;
+}
+.electrical-observation-state {
+ flex:1 1 auto;
+ padding-inline-start:.65rem;
+ border-inline-start:2px solid #ae935d;
+ font-size:.78rem;
+ line-height:1.5;
+ color:#435b47;
+}
+.electrical-observation-values {
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:flex-end;
+ gap:.5rem 1.5rem;
+}
+.electrical-observation-values > span {
+ display:flex;
+ align-items:baseline;
+ gap:.5rem;
+}
+.electrical-observation-values small {font-size:.68rem;color:#60735f}
+.electrical-observation-values b {
+ color:#224b37;
+ font:500 1rem/1.15 Consolas,monospace;
+ font-variant-numeric:tabular-nums;
+ white-space:nowrap;
+}
+.scene-wrap:has(#sculpture-host[hidden]) + .electrical-observation,
+.scene-wrap:has(#sculpture-host[data-ready=false]) + .electrical-observation,
+.scene-wrap:has(#sculpture-host[data-view-mode=detail]) + .electrical-observation,
+.scene-wrap:has(#sculpture-host[data-error]) + .electrical-observation {display:none}
+#sculpture-host canvas:focus-visible {outline:2px solid #957640;outline-offset:-3px}
+@media(max-width:760px) {
+ .electrical-observation {align-items:stretch;flex-direction:column;gap:.45rem;padding:.55rem .8rem}
+ .electrical-observation-values {justify-content:space-between}
+ .electrical-observation-values b {font-size:.87rem}
+}
+.presentation .electrical-observation {padding-block:.35rem}
+.presentation .electrical-observation-values {display:none}
+
+#precision-electrons{min-height:38px;padding:6px 11px;background:#edf2e7;color:#294c38;border:1px solid #a6b99d;border-radius:3px;font:inherit;font-size:12px}
+#precision-electrons[aria-pressed=true]{background:#244e3c;color:#fffdf1;border-color:#244e3c}
+#precision-electrons:focus-visible{outline:3px solid #b59148;outline-offset:3px}
+
+/* The electron exhibits use a dark optical chamber for high-contrast beam observation. */
+body.electron-lab[data-page=model] .scene-panel{background:#061923;color:#d9eff0;border-color:#21424a}
+body.electron-lab[data-page=model] .scene-panel :is(.panel-head,.scene-toolbar,.scene-key){background:#0b222c;color:#b9ced1;border-color:#24434a}
+body.electron-lab[data-page=model] .scene-panel .scene-key-note{color:#91afb4}
+body.electron-lab[data-page=model] .scene-panel .scene-toolbar button{background:#102d37;color:#bcd6d8;border-color:#2e5259}
+body.electron-lab[data-page=model] .scene-panel .scene-toolbar button[aria-pressed=true],
+body.electron-lab[data-page=model] #precision-electrons[aria-pressed=true]{background:#143f47;color:#79fff0;border-color:#2eafa5;box-shadow:inset 0 0 18px #2f9c8d20}
+body.electron-lab[data-page=model] .precision-callout{background:#0b2732e8;color:#c1e5e8;border-color:#296274;box-shadow:0 4px 20px #020d17aa}
+body.electron-lab[data-page=model] .precision-callout small{color:#65dccc}
+body.electron-lab[data-page=model] .precision-leaders path{stroke:#4e9da9;opacity:.62}
+body.electron-lab[data-page=model] .precision-leaders circle{stroke:#8de8e2;fill:#102e3b}
+body.electron-lab[data-page=model] .scene-panel .sculpture-kind{background:#0b2936de;color:#87b2be;border-color:#254b5d}
+body.electron-lab[data-page=model] .electrical-observation{background:#0b2632;color:#bee5e5;border-color:#284d59}
+body.electron-lab[data-page=model] .electrical-observation-state{color:#90bdc5;border-color:#1cbaad}
+body.electron-lab[data-page=model] .electrical-observation-values b{color:#8df4df}
+body.electron-lab[data-page=model] .electrical-observation-values small{color:#90adb8}
+body.electron-lab[data-page=model] .scene-panel .metrics{background:#071d28;border-color:#26444d}
+body.electron-lab[data-page=model] .scene-panel .metric{border-color:#26444d}
+body.electron-lab[data-page=model] .scene-panel .metric-label{color:#9cbcc6}
+body.electron-lab[data-page=model] .scene-panel .metric-value{color:#b6fff1}
+body.electron-lab[data-page=model] #sculpture-host.electron-inspection::after{background:#0a2936e8;color:#78cfc9;border-color:#28b7ad}
+
+#sculpture-host.electron-inspection::after{content:"电子观察 · 玻璃包壳剖视";position:absolute;left:12px;bottom:12px;pointer-events:none;padding:5px 9px;background:#f8faefeb;border-left:2px solid #b79b5b;color:#395a44;font-size:11px}
+
+body.electron-lab[data-page=model] .scene-panel :is(.scene-controls,.scene-canvas-controls,.scene-view-tools,.scene-tools,.view-controls){background:#0b222c;color:#a7c9cd;border-color:#254550}
+body.electron-lab[data-page=model] .scene-panel :is(button,select){color:#c3dddd;background:#12303c;border-color:#305461}
+body.electron-lab[data-page=model] .scene-panel .play-button{background:#194f52;color:#87fff0;border-color:#279b94}
+body.electron-lab[data-page=model] .scene-panel #time-readout{color:#8bcbc7}
+body.electron-lab[data-page=model] .scene-panel .precision-callout i{color:#7ce8dd}
+body.electron-lab[data-page=model] .scene-panel .subtle{color:#91acb5}
+.electron-charge-readout{position:absolute;top:16px;left:18px;z-index:3;display:flex;align-items:center;gap:13px;padding:9px 15px 10px 11px;border:1px solid #346a77;border-radius:4px;background:#092331df;box-shadow:0 8px 28px #02091466;pointer-events:none;color:#adf0ea;max-width:calc(100% - 36px)}
+.electron-charge-readout>strong{font:500 35px/1 Georgia,serif;color:#7affed;text-shadow:0 0 18px #25e5c577}
+.electron-charge-readout>span{display:grid;gap:2px}
+.electron-charge-readout b{font-size:12px;font-weight:500;letter-spacing:.08em}
+.electron-charge-readout small{font:11px/1.5 Consolas,monospace;color:#83adb9}
+body.electron-lab[data-page=model] #sculpture-host.electron-inspection::after{bottom:12px;left:auto;right:12px;font-size:10px;background:#082431aa}
+@media(max-width:640px){.electron-charge-readout{left:10px;top:10px;padding:7px 10px;gap:8px}.electron-charge-readout>strong{font-size:28px}.electron-charge-readout small{font-size:10px}}
+
+body.electron-lab[data-page=model] .scene-panel .spatial-toolbar{background:#0b222c;color:#91bbc4;border-color:#254550}
+body.electron-lab[data-page=model] .scene-panel :is(.view-toggle,.precision-tools){background:transparent;border-color:#30515b}
+body.electron-lab[data-page=model] #sculpture-status{color:#91bbc4}
+body.electron-lab[data-page=model] .scene-panel .precision-exposure{color:#93b5bf}

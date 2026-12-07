@@ -1,0 +1,203 @@
+/* Public catalog and classroom workbench. Keep the controls close to the
+   subject, preserve long Chinese labels and accommodate a projected viewport. */
+.skip-main {
+  position: fixed;
+  left: 1rem;
+  top: -6rem;
+  z-index: 200;
+  padding: .75rem 1rem;
+  border-radius: 3px;
+  background: #173e30;
+  color: #fff;
+}
+.skip-main:focus { top: 1rem }
+.drawer-close { display: none }
+.sidebar.open .drawer-close {
+  display: grid;
+  place-items: center;
+  align-self: flex-end;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  margin-top: -12px;
+  color: #355c43;
+  border-radius: 3px;
+  background: #e1e9db;
+}
+.drawer-close svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.7 }
+:is(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid #8e7028;
+  outline-offset: 3px;
+}
+.collection-page .catalog-controls {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) auto auto;
+  align-items: center;
+  padding: 16px 0;
+  border-block: 1px solid #cbd3c4;
+  gap: 14px;
+}
+.collection-page .collection-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(160px, 29%);
+  align-items: center;
+  gap: 18px;
+  padding: 20px clamp(20px, 3.2vw, 48px);
+  padding-right: 14px;
+}
+.collection-head .press-links { margin-top: 16px; flex-wrap: wrap; justify-content: flex-start }
+.collection-head .catalog-feature {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  padding: 0;
+  background: #e0e5dd;
+  border-radius: 2px;
+}
+.catalog-feature img { display: block; width: 100%; height: clamp(120px, 10vw, 165px); object-fit: cover }
+.catalog-feature span {
+  position: absolute;
+  bottom: 6px;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 9px;
+  background: #fffef4ec;
+  color: #244b37;
+  font-size: 11px;
+}
+.catalog-feature svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.5 }
+.catalog-controls .library-search { width: 100%; max-width: none; margin: 0 }
+.collection-page .catalog-controls .filter-row { margin: 0 }
+.collection-page .catalog-controls .chapter-select { margin: 0 }
+.catalog-display, .catalog-layout { display: flex; align-items: center }
+.catalog-display { justify-content: space-between; gap: 12px; margin: 12px 0 16px }
+.collection-page .catalog-display .result-count { margin: 0; color: #506751; font-size: 13px }
+.catalog-layout { gap: 2px; padding: 2px; border: 1px solid #c3cebd; border-radius: 3px; background: #f8f8f1 }
+.catalog-layout button {
+  padding: 7px 13px;
+  font-size: 12px;
+  color: #4c634f;
+  border-radius: 2px;
+}
+.catalog-layout button[aria-pressed="true"] { background: #244a37; color: #fffef4 }
+.collection-page .cards.example-list { display: block; border-top: 1px solid #adbbab }
+.catalog-row {
+  display: grid;
+  grid-template-columns: minmax(180px, .72fr) minmax(0, 1.6fr);
+  align-items: center;
+  padding: 17px clamp(14px, 2vw, 30px);
+  gap: 18px;
+  border-bottom: 1px solid #d0d8cc;
+  background: #fffef9;
+}
+.catalog-row small { color: #60735e; font-size: 11px }
+.catalog-row h2 { font: 500 clamp(17px, 1.5vw, 23px)/1.45 var(--press-serif); color: #214c36; margin: 3px 0 0 }
+.catalog-row h2 button { padding: 0; font: inherit; color: inherit; text-align: start }
+.catalog-examples { display: flex; gap: 8px; flex-wrap: wrap; align-items: stretch }
+.catalog-examples a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 37px;
+  padding: 7px 12px;
+  border: 1px solid #d0d8cb;
+  border-radius: 2px;
+  color: #2d543b;
+  background: #f5f6ef;
+  font-size: 12px;
+  text-decoration: none;
+}
+.catalog-examples a:hover { background: #e8ede1; border-color: #98ad94 }
+.catalog-examples svg { flex: none; width: 13px; height: 13px; stroke: currentColor; stroke-width: 1.5; fill: none }
+.catalog-match { display: flex; flex-direction: column; border: 1px solid #cbd4c6; border-radius: 4px; background: var(--press-white); min-width: 0 }
+.catalog-match .model-card { border: 0; flex: 1; width: 100%; box-shadow: none }
+.catalog-match .catalog-examples { margin: 0 16px 14px; padding-top: 9px; border-top: 1px solid #dce2d6 }
+.lab-jumps, .return-to-stage { display: none }
+.studio-main, .studio-side, .analysis-panel, .analysis-body, .param-panel, .scene-panel, .scene-wrap { min-width: 0 }
+.spatial-toolbar[data-mode="2d"] :is(#precision-detail, #precision-phenomenon, #precision-labels, .precision-exposure, #reset-camera, #sculpture-status) { display: none }
+.studio-page .tabs { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; max-width: 100% }
+.studio-page .tabs .tab { flex-shrink: 0 }
+.studio-page :is(.metrics, .time-value, .param-number) { font-variant-numeric: tabular-nums }
+.studio-page .metric-unit { white-space: normal; overflow-wrap: anywhere }
+.presentation .scene-panel .metric-label { max-width: none; white-space: normal; overflow: visible }
+.presentation .scene-panel .metric { display: grid; align-content: center; justify-content: start; gap: 2px; padding: 6px 12px }
+.presentation .scene-panel .metric-value { font-size: clamp(17px, 1.8vw, 29px); overflow-wrap: anywhere }
+.presentation .scene-panel > .panel-head { display: none }
+
+@media (max-width: 800px) {
+  .collection-page .catalog-controls { grid-template-columns: 1fr auto; gap: 10px }
+  .catalog-controls .library-search { grid-column: 1/-1 }
+  .collection-page .catalog-controls .filter-row { flex-wrap: wrap; gap: 2px }
+  .chapter-select select { max-width: 156px }
+  .catalog-row { grid-template-columns: 1fr; gap: 8px; padding: 14px }
+  .catalog-row .catalog-examples { gap: 6px }
+  .catalog-examples a { min-height: 40px; padding-inline: 9px }
+  .catalog-display { margin-block: 10px }
+  .catalog-layout button { min-height: 36px; padding-inline: 9px }
+  body[data-page=model]:not(.presentation) .lab-jumps {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    margin: 0 0 14px;
+    border-block: 1px solid #c8d2c2;
+  }
+  .lab-jumps button {
+    flex: 1;
+    min-height: 40px;
+    padding: 6px 8px;
+    color: #284b37;
+    font-size: 13px;
+  }
+  .lab-jumps button:hover { background: #e8eddf }
+  .lab-jumps button + button { border-left: 1px solid #d7dfd0 }
+  .studio-page [id^="lab-"] { scroll-margin-top: 14px }
+  .studio-page .param-bottom .return-to-stage {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    margin-top: 10px;
+    padding: 9px 12px;
+    min-height: 40px;
+    border: 1px solid #bac8b4;
+    background: #fffef7;
+    color: #294f36;
+    font-size: 13px;
+  }
+  .return-to-stage svg { width: 14px; height: 14px; transform: rotate(-90deg); fill: none; stroke: currentColor; stroke-width: 1.5 }
+  .presentation .param-bottom .return-to-stage { display: none }
+  .studio-page .studio-head-actions .btn { min-height: 38px; font-size: 12px }
+  .studio-page .scene-controls :is(button, select) { min-height: 38px }
+  .studio-page .studio-main, .studio-page .studio-side { align-self: stretch; min-width: 0 }
+}
+@media (max-width: 520px) {
+  .collection-page .collection-head { grid-template-columns: 1fr; gap: 0; padding: 20px 17px }
+  .collection-head .catalog-feature { display: none }
+  .collection-head .press-links { margin-top: 12px }
+  .studio-page .studio-head { flex-wrap: wrap; gap: 10px }
+  body[data-page=model]:not(.presentation) .studio-head { border: 0; padding-bottom: 8px }
+  body[data-page=model]:not(.presentation) .experiment-presets { margin: 8px 0 12px }
+  .studio-page .preset-choice { min-width: 0; overflow-wrap: anywhere }
+  .studio-page .preset-choice span { font-size: 12px; line-height: 1.4 }
+  .studio-page .scene-controls { gap: 8px }
+  .scene-controls #time-readout { font-size: 11px }
+  .presentation .studio-head .studio-head-actions :is(#save-project,#export-menu) { display: none }
+  .presentation .studio-head { flex-wrap: nowrap }
+  .presentation .scene-panel .metric-value { font-size: 15px }
+  .presentation .scene-panel .metric-label { font-size: 10px }
+  .presentation .scene-panel .metric { padding: 3px 8px }
+  .studio-page .guide-step { min-height: 42px }
+  .catalog-controls .chapter-select { font-size: 11px; gap: 4px }
+}
+@media (max-height: 600px) and (min-width: 620px) {
+  .presentation .experiment-presets, .presentation .scene-key-note { display: none }
+  .presentation .studio-page { grid-template-rows: auto minmax(0,1fr) }
+  .presentation .scene-panel .metrics { display: grid }
+  .presentation .scene-panel .metric { padding-block: 2px }
+  .presentation .scene-panel .metric-value { font-size: 16px }
+}
+.mechanism-content{padding-block:5px 15px;border-bottom:1px solid #cbd5ca;margin-bottom:18px}.mechanism-content h3{font-size:15px;font-weight:600;color:#294d37;margin:18px 0 7px}.mechanism-content p{line-height:1.85;color:#46604b}.param-inactive{opacity:.58}.param-inactive-hint{display:block;font-size:10px;line-height:1.5;color:#66765d;margin-top:6px}.param-inactive input,.param-inactive select{cursor:not-allowed}

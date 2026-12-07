@@ -1,0 +1,38 @@
+/* Exhibition entrance built around an actual software-rendered apparatus. */
+body[data-page=home]{background:#f5f6f0;color:#24392f}
+body[data-page=home] .main-shell{background:#f5f6f0}
+body[data-page=home] .optical-cover{background:#edf0e9;color:#253d32;min-height:clamp(490px,42vw,660px);display:grid;grid-template-columns:minmax(350px,.82fr) 1.18fr;align-items:center;padding-bottom:0}
+body[data-page=home] .optical-art{position:absolute;inset:0 0 0 28%;height:auto;z-index:-2;background:#edf0e9 url('assets/gallery-cover.jpg?v=7dc219c2d32da6') center center/contain no-repeat}
+body[data-page=home] .optical-cover::before{background:linear-gradient(90deg,#edf0e9 0%,#edf0e9 26%,#edf0e9c0 36%,#edf0e900 52%);z-index:-1}
+body[data-page=home] .optical-title{grid-column:1;max-width:none;padding:60px 0 65px clamp(32px,6.2vw,90px);position:relative;z-index:1}
+body[data-page=home] .optical-title .edition{font:11px/1.6 'Microsoft YaHei',sans-serif;letter-spacing:.15em;color:#617565}
+body[data-page=home] .optical-title h1{font:500 clamp(47px,4.5vw,73px)/1.17 'Source Han Serif SC','SimSun',serif;color:#213c2f;letter-spacing:.035em;margin:23px 0}
+body[data-page=home] .optical-title h1 em{color:#294f3d}
+body[data-page=home] .optical-intro{font:14px/1.95 'Microsoft YaHei',sans-serif;color:#556d5e;max-width:330px}
+body[data-page=home] .optical-title .cover-actions{display:flex;align-items:center;gap:20px;margin-top:28px;flex-wrap:wrap}
+body[data-page=home] .optical-title .cover-actions button:first-child{padding:13px 20px;background:#294f3b;border:1px solid #294f3b;color:#fff;font:12px/1.5 'Microsoft YaHei',sans-serif;border-radius:2px}
+body[data-page=home] .optical-title .cover-actions button:last-child{background:transparent;color:#365c46;border:0;border-bottom:1px solid #8fa18f;padding:9px 0;font:12px/1.5 'Microsoft YaHei',sans-serif}
+body[data-page=home] .optical-caption{background:#f4f6eeeb;border:1px solid #bfcdbf;color:#566c5b;border-radius:2px;font:11px/1.5 'Microsoft YaHei',sans-serif;letter-spacing:.05em;bottom:23px;right:4%;padding:8px 12px}
+body[data-page=home] .optical-caption span{color:#82917d}
+body[data-page=home] .press-index{border-color:#ccd6c9}
+body[data-page=home] .press-index dd{font:300 34px/1.1 'Segoe UI',sans-serif;letter-spacing:-.03em;color:#294d39}
+body[data-page=home] .press-index dt{font:12px/1.5 'Microsoft YaHei',sans-serif;color:#6d7c69}
+body[data-page=home] .press-heading h2{font-size:28px;font-weight:500;letter-spacing:.02em}
+body[data-page=home] .specimen-panel{box-shadow:none;border-color:#ccd5c8}
+body[data-page=home] .feature-switch button{font:12px/1.5 'Microsoft YaHei',sans-serif}
+body[data-page=home] .volume-panel{background:#fafbf6;box-shadow:none;border-color:#d0d9cc}
+@media(max-width:1000px) and (min-width:701px){body[data-page=home] .optical-title{padding-left:40px}body[data-page=home] .optical-title h1{font-size:49px}body[data-page=home] .optical-art{left:33%;background-size:115% auto}}
+@media(max-width:700px){
+ body[data-page=home] .optical-cover{display:block;min-height:0;padding-bottom:clamp(270px,60vw,400px)}
+ body[data-page=home] .optical-title{padding:34px 24px 0;max-width:none}
+ body[data-page=home] .optical-title h1{font-size:46px;line-height:1.17;margin:15px 0}
+ body[data-page=home] .optical-title .edition{font-size:10px;letter-spacing:.07em}
+ body[data-page=home] .optical-intro{font-size:12px;line-height:1.8;max-width:100%}
+ body[data-page=home] .optical-intro br{display:none}
+ body[data-page=home] .optical-title .cover-actions{margin-top:18px;gap:18px}
+ body[data-page=home] .optical-art{inset:auto 0 0;height:clamp(290px,65vw,420px);background-size:contain;background-position:center bottom}
+ body[data-page=home] .optical-cover::before{background:linear-gradient(180deg,#edf0e9 0%,#edf0e9 46%,#edf0e900 70%)}
+ body[data-page=home] .optical-caption{font-size:9px;bottom:10px;right:16px;padding:5px 7px}
+ body[data-page=home] .press-index dd{font-size:28px}
+ body[data-page=home] .press-index dt{font-size:10px}
+}

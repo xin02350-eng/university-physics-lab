@@ -1,0 +1,15 @@
+/* Readable mathematical notes occupy their own margin, including on touch screens. */
+.scene-panel:has(.probability-coordinate-legend,.relativity-coordinate-legend) #sculpture-kind{display:none}
+.scene-panel:has(.probability-coordinate-legend,.relativity-coordinate-legend) .probability-coordinate-legend,
+.scene-panel:has(.probability-coordinate-legend,.relativity-coordinate-legend) .relativity-coordinate-legend{flex-shrink:0}
+@media(max-width:760px){
+ body.presentation:has(.probability-coordinate-legend,.relativity-coordinate-legend){height:auto!important;overflow-y:auto!important}
+ body.presentation .studio-page:has(.probability-coordinate-legend,.relativity-coordinate-legend){position:relative!important;inset:auto!important;height:auto!important;min-height:100svh;max-height:none!important;overflow:visible!important}
+ body.presentation .studio-layout:has(.probability-coordinate-legend,.relativity-coordinate-legend),
+ body.presentation .studio-main:has(.probability-coordinate-legend,.relativity-coordinate-legend),
+ body.presentation .scene-panel:has(.probability-coordinate-legend,.relativity-coordinate-legend){height:auto!important;max-height:none!important;overflow:visible}
+ body.presentation .studio-layout:has(.probability-coordinate-legend,.relativity-coordinate-legend){position:static!important;inset:auto!important;flex:0 0 auto!important}
+ body.presentation .scene-panel:has(.probability-coordinate-legend,.relativity-coordinate-legend) .scene-wrap{height:360px!important;min-height:360px!important;flex:0 0 360px!important}
+ .scene-panel :is(.probability-coordinate-legend,.relativity-coordinate-legend){font-size:12px!important;line-height:1.55!important}
+ .scene-panel:has(.probability-coordinate-legend,.relativity-coordinate-legend) .precision-tools{flex-wrap:wrap;min-width:0;max-width:100%}
+}

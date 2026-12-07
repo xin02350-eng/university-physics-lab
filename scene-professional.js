@@ -1,0 +1,34 @@
+/* Scientific presentation corrections following per-model interaction review. */
+(()=>{
+const S=window.PhysicsScene,R=S.renderers,C=S.C,TAU=2*Math.PI;
+const{label,title,footer,path,line,glow,sphere,metal,plinth,chartInScene,fmt,clamp}=S;
+const alpha=(col,a)=>`rgba(${parseInt(col.slice(1,3),16)},${parseInt(col.slice(3,5),16)},${parseInt(col.slice(5,7),16)},${a})`;
+const sinc=x=>Math.abs(x)<1e-9?1:Math.sin(x)/x;
+const I=(p,deg)=>{const s=Math.sin(deg*Math.PI/180),b=Math.PI*p.a*1e-6*s/(p.lambda*1e-9),a=Math.PI*p.d*1e-6*s/(p.lambda*1e-9),N=p.mode==='single'?1:p.mode==='double'?2:p.N,d=Math.max(p.d,p.a)*1e-6,aa=Math.PI*d*s/(p.lambda*1e-9);return sinc(b)**2*(N===1?1:Math.abs(Math.sin(aa))<1e-8?1:(Math.sin(N*aa)/(N*Math.sin(aa)))**2);};
+const oldSlit=R['slit-diffraction'];R['slit-diffraction']=(c,w,h,p,t,m)=>{oldSlit(c,w,h,p,t,m);const screen=w*.73,cy=h*.49,sy=h*.56,span=6,color=S.spectrum(p.lambda);c.fillStyle='#08140c';c.fillRect(screen,cy-sy/2,30,sy);c.fillStyle='#f3f5e9';c.fillRect(screen+40,cy-sy/2-4,w-screen-40,sy+8);const pts=[];for(let j=0;j<=Math.ceil(sy);j++){const deg=-span+2*span*j/Math.ceil(sy),v=I(p,deg);c.fillStyle=alpha(color,Math.pow(clamp(v,0,1),.55)*.92);c.fillRect(screen+2,cy-sy/2+j,26,1.1);pts.push([screen+42+v*w*.08,cy+deg/span*sy*.5]);}path(c,pts,color,1.1);label(c,'固定观察角窗 ±6°',screen+13,cy-sy/2-22,10,C.green,'center');};
+const oldFilm=R['thin-film'];R['thin-film']=(c,w,h,p,t,m)=>{if(p.mode!=='rings')return oldFilm(c,w,h,p,t,m);title(c,w,'牛顿环 · 等厚干涉',`${p.lambda} nm`);const cx=w*.5,cy=h*.49,rad=Math.min(w*.30,h*.30),a=(p.n0-p.n)/(p.n0+p.n),b=(p.n-p.ns)/(p.n+p.ns),col=S.spectrum(p.lambda),f=r=>{const d=p.thickness+r*r/(2*p.radius)*1e9,v=Math.cos(4*Math.PI*p.n*d/p.lambda);return (a*a+b*b+2*a*b*v)/(1+a*a*b*b+2*a*b*v);};for(let j=Math.ceil(rad);j>=0;j--){let v=0;for(let k=0;k<4;k++)v+=f(Math.max(0,(j-1+(k+.5)/4)/rad*.002))/4;c.beginPath();c.arc(cx,cy,j,0,TAU);c.fillStyle='#091c11';c.fill();c.fillStyle=alpha(col,Math.sqrt(clamp(v,0,1))*.95);c.fill();}c.beginPath();c.arc(cx,cy,rad,0,TAU);c.strokeStyle='#c9d5b466';c.lineWidth=2;c.stroke();label(c,'中心 → 边缘 0—2 mm',cx,cy+rad+25,11,C.green,'center');footer(c,w,h,'按像素直接计算薄隙反射率，四点径向采样','局部薄隙模型');};
+R['matter-wave-uncertainty']=(c,w,h,p,t,m)=>{
+ const r=m.compute(p,t),sigma=r.metrics[1].value,x=64,y=h*.27,ww=w-x-24,hh=h*.37,span=5*Math.max(p.sigma,sigma),peak=1/(Math.sqrt(2*Math.PI)*p.sigma),en=window.PhysicsLocale?.locale==='en',essential=c.__essentialText;
+ const series=[{color:C.blue,points:[]},{color:C.green,points:[]}];
+ for(let j=0;j<=300;j++){const u=-span+2*span*j/300;series[0].points.push([u,Math.exp(-u*u/(2*p.sigma*p.sigma))/(Math.sqrt(2*Math.PI)*p.sigma)]);series[1].points.push([u,Math.exp(-u*u/(2*sigma*sigma))/(Math.sqrt(2*Math.PI)*sigma)]);}
+ // Keep one physical density scale for both times. The horizontal window alone
+ // follows sigma(t); the current peak remains sigma(0)/sigma(t) of the initial.
+ c.__essentialText=true;
+ try{
+  title(c,w,'自由波包 · 初始与当前分布',`t = ${fmt(t)} fs`);
+  label(c,en?'|ψ|² / nm⁻¹ · Fixed y scale':'|ψ|² / nm⁻¹ · 固定纵轴',x,y-19,10,C.muted);
+  for(const f of[0,.5,1]){const yy=y+hh-f*hh;line(c,x,yy,x+ww,yy,f?'#789a5925':'#789a5966');line(c,x-4,yy,x,yy,C.muted);label(c,fmt(peak*f),x-8,yy,10,C.muted,'right');}
+  line(c,x,y,x,y+hh,C.muted);
+  for(let k=0;k<2;k++){const pts=series[k].points.map(([u,v])=>[x+(u+span)/(2*span)*ww,y+hh-v/peak*hh]);c.save();if(k===0)c.setLineDash([4,4]);path(c,pts,series[k].color,k?2:1);c.restore();}
+  label(c,`−${fmt(span)}`,x,y+hh+17,10,C.muted);label(c,'0',x+ww/2,y+hh+17,10,C.muted,'center');label(c,`+${fmt(span)}`,x+ww,y+hh+17,10,C.muted,'right');
+  label(c,en?'x − ⟨x⟩ / nm · Auto x range':'x − ⟨x⟩ / nm · 横轴自动范围',x+ww/2,y+hh+36,10,C.muted,'center');
+  label(c,`λdB = ${fmt(r.metrics[0].value)} nm · K = ${p.energy} eV`,w*.5,h*.84,11,C.gold,'center');
+  footer(c,w,h,en?'Dashed: initial · Solid: current':'虚线：初态 · 实线：当前',`σx = ${fmt(sigma)} nm`);
+ }finally{c.__essentialText=essential;}
+};
+R['maxwell-speeds']=(c,w,h,p,t,m)=>{const r=m.compute(p,t),x=64,y=h*.27,bw=w-x-24,bh=h*.43,en=window.PhysicsLocale?.locale==='en';title(c,w,'分子速率 · 统计分布',`${p.M} g/mol`);const g=chartInScene(c,x,y,bw,bh,r.series.map((s,i)=>({...s,color:i?C.gold:C.green})));S.chartAxes(c,g,x,y,bw,bh,'v / (m/s)','f(v) / (s/m)');const colors=[C.blue,C.rose,C.gold],names=['vₚ','v̄','vᵣₘₛ'];for(let i=0;i<3;i++){const xx=g.px(r.metrics[i].value);line(c,xx,y+bh+2,xx,y+bh+9,colors[i],1.5);}if(c.__sceneNotes)c.__sceneNotes.legend=[...r.series.map((s,i)=>[s.name,i?C.gold:C.green]),...names.map((name,i)=>[`${name} = ${fmt(r.metrics[i].value)} m/s`,colors[i]])];footer(c,w,h,en?'Both curves have unit area. Axes follow the computed range.':'两条概率密度曲线的面积均为 1；坐标随计算范围调整。',en?`At ${p.T} K: P(v ≥ ${p.threshold} m/s) = ${fmt(r.metrics[3].value)} %`:`${p.T} K 时，P(v ≥ ${p.threshold} m/s) = ${fmt(r.metrics[3].value)} %`);};
+R['blackbody-spectrum']=(c,w,h,p,t,m)=>{const r=m.compute(p,t),x=64,y=h*.27,bw=w-x-24,bh=h*.43,en=window.PhysicsLocale?.locale==='en';title(c,w,'热辐射 · 普朗克分布',`${p.temperature} K`);const g=chartInScene(c,x,y,bw,bh,r.series.map(s=>({...s,color:C.gold})));S.chartAxes(c,g,x,y,bw,bh,'λ / nm','Bλ');const probeY=r.metrics[2].value;if(p.probe>=g.xmin&&p.probe<=g.xmax){const xx=g.px(p.probe),yy=g.py(probeY);line(c,xx,y+bh,xx,yy,C.blue,.8);sphere(c,xx,yy,3.5,C.blue);}if(c.__sceneNotes)c.__sceneNotes.legend=[[en?'Planck spectrum':'普朗克谱线',C.gold],[en?`Probe: ${p.probe} nm`:`探测波长：${p.probe} nm`,C.blue]];footer(c,w,h,en?'Vertical axis Bλ: MW/(m²·sr·μm). The plotted wavelength window is 100–4000 nm.':'纵轴 Bλ：MW/(m²·sr·μm)；图中波长窗口为 100—4000 nm。',`λmax = ${fmt(r.metrics[0].value)} nm · ε = ${p.emissivity} · Bλ(${p.probe} nm) = ${fmt(probeY)}`);};
+const oldInterference=R['wave-interference'];R['wave-interference']=(c,w,h,p,t,m)=>{const Y=Math.max(p.L*.7,p.d*.8),scale=Math.min((w-135)/(p.L*1.5),(h-115)/(2*Y));if(p.lambda*scale>=15)return oldInterference(c,w,h,p,t,m);title(c,w,'双源干涉 · 时间平均强度',`λ = ${p.lambda} m`);const ox=w*.24,cy=h*.52,sx=ox+p.L*scale,step=3,k=TAU/p.lambda;for(const [sign,col]of[[-1,C.green],[1,C.blue]])sphere(c,ox,cy+sign*p.d/2*scale,6,col);metal(c,sx+6,cy-Y*scale,25,2*Y*scale,'#648254',4);for(let row=0;row<Math.ceil(2*Y*scale);row++){let intensity=0;for(let j=0;j<4;j++){const yy=Y-(row+(j+.5)/4)/scale;intensity+=(2+2*Math.cos(k*(Math.hypot(p.L,yy+p.d/2)-Math.hypot(p.L,yy-p.d/2))+p.phi))/16;}c.fillStyle=alpha('#b6d88a',intensity);c.fillRect(sx+10,cy-Y*scale+row,16,1.1);}label(c,'仅显示可解析的屏上平均强度',w*.5,h*.82,11,C.green,'center');footer(c,w,h,'短波长模式省略欠采样场纹理，屏幕按像素计算','两源标量相干场');};
+// Teaching comparisons need their quantity labels on narrow displays too.
+for(const id of ['nuclear-binding','oscillator-energy','work-braking']){const draw=R[id];R[id]=(c,...args)=>{const before=c.__essentialText;c.__essentialText=true;try{return draw(c,...args)}finally{c.__essentialText=before;}};}
+})();

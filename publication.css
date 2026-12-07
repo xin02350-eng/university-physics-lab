@@ -1,0 +1,59 @@
+/* The cover and the live instruments share the same pine, brass and paper palette. */
+:root{--museum-pine:#10392d;--museum-brass:#c6ac76;--museum-paper:#f6f5ee}
+body[data-page=home] .topbar{border-top:0;height:78px;box-shadow:inset 0 -1px #cdd6c8}
+.publication-home{max-width:1740px;padding-top:0;padding-inline:clamp(18px,4.2vw,72px)}
+.optical-cover{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;min-height:clamp(430px,38vw,640px);margin-inline:calc(-1 * clamp(18px,4.2vw,72px));color:#fffdf2;background:#081a13}
+.optical-art{position:absolute;inset:0;z-index:-2;background:#091a12 none 62% center/cover no-repeat}
+.optical-cover::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#061a13aa 0%,#061a1366 30%,transparent 61%);pointer-events:none}
+.optical-title{padding:48px max(6.2%,30px);max-width:62%}
+.optical-title .edition{color:#e5d7ae;font-size:12px;letter-spacing:.14em}
+.optical-title h1{color:#fdfcf3;margin:20px 0 17px;font:500 clamp(50px,5.3vw,88px)/1.1 var(--press-serif);letter-spacing:.055em}
+.optical-title h1 em{color:#dde7cf;font-style:normal}
+.optical-intro{color:#d9e3d9;font-size:clamp(14px,1.12vw,18px);line-height:1.8}
+.optical-title .cover-actions{margin-top:25px}.optical-title .cover-actions button:first-child{padding:14px 21px;background:#f5f2df}
+.optical-title .cover-actions button:focus-visible,.specimen-photo:focus-visible{outline:3px solid #e3c37e;outline-offset:4px}
+.optical-caption{position:absolute;bottom:18px;right:4%;font:12px/1.5 var(--press-serif);letter-spacing:.09em;color:#fff9df;padding:5px 11px;background:#163127b8;border-left:2px solid var(--museum-brass)}
+.optical-caption span{color:#c2b285}
+.publication-home .press-index{padding:22px 0}.press-index dl{gap:clamp(18px,4vw,76px)}
+.publication-home .press-section{margin-top:clamp(30px,3.4vw,58px)}
+.feature-switch{display:flex;max-width:100%;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--press-rule)}
+.press-heading .feature-switch button{border-radius:0;min-height:38px;padding:7px 13px;color:#526654;font-size:13px;border-bottom:2px solid transparent}
+.press-heading .feature-switch button[aria-pressed=true]{color:#204731;border-color:#9d804b;background:#e9ecdf}
+.specimen-panel{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(250px,1fr);background:#fffefa;border:1px solid #cbd4c6;border-radius:3px;overflow:hidden}
+.specimen-photo{position:relative;min-width:0;overflow:hidden;padding:0;background:#e1e7df;display:block}
+.specimen-photo img{display:block;width:100%;height:100%;min-height:270px;max-height:415px;object-fit:cover;transition:transform .35s ease-out}
+.specimen-photo:hover img{transform:scale(1.025)}.specimen-photo span{position:absolute;left:18px;bottom:15px;background:#f9faf3ef;color:#2a4736;display:flex;align-items:center;gap:8px;padding:7px 10px;font-size:11px;border-radius:2px}
+.specimen-copy{align-self:center;padding:clamp(22px,3vw,50px)}
+.specimen-copy .edition{color:#716846;font-size:11px}.specimen-copy h3{font:500 clamp(26px,2.5vw,42px)/1.3 var(--press-serif);color:#173d2b;margin:13px 0 8px}
+.specimen-copy>p:not(.edition){color:#516354;font-size:14px;line-height:1.7;text-wrap:pretty}
+.specimen-examples{display:grid;gap:0;margin-top:16px}.specimen-examples a{padding:9px 0;display:flex;align-items:center;gap:12px;border-top:1px solid #dce1d5;color:#294d37;font-size:13px}.specimen-examples a:hover{text-decoration:underline;text-underline-offset:3px}.specimen-examples small{font:italic 14px Georgia,serif;color:#82714f}.specimen-examples svg{width:14px;height:14px;margin-left:auto}
+.collection-page .collection-head{position:relative;isolation:isolate;overflow:hidden;padding-block:clamp(24px,3.2vw,50px);background:linear-gradient(93deg,#11392d 0%,#244835 65%,#3d5742)}
+.catalog-controls{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.catalog-controls .library-search{display:flex;flex:1 1 220px;max-width:460px;width:auto}.catalog-controls .filter-row{margin:0;display:flex;gap:5px}
+.chapter-select{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:#50664e}
+.chapter-select select{font:inherit;color:#2a4b35;border:1px solid #c1cdbc;background:#fffef9;padding:9px 12px;border-radius:3px;max-width:220px}
+.library-cards .card-preview{background:#e4e8df;aspect-ratio:2.45;height:auto}.library-cards .spatial-preview{object-fit:cover}
+.library-cards .card-badge{background:#f9faf3ec;border:1px solid #c7cfc1;padding:4px 8px;color:#37533b}
+.library-cards .card-info h3{line-height:1.4}.library-cards .card-info p{font-size:13px;line-height:1.65}.library-cards .card-meta{font-size:11px}
+body[data-page=model]:not(.presentation) .studio-head{border-bottom:1px solid #c5d0c0;padding:0 0 17px}
+body[data-page=model]:not(.presentation) .experiment-presets{margin:14px 0}
+body[data-page=model]:not(.presentation) .preset-choice{background:#fffefa;border-color:#cdd6c7}
+body[data-page=model]:not(.presentation) .preset-choice.active{background:#234a37;border-color:#234a37;box-shadow:none}
+body[data-page=model]:not(.presentation) .preset-choice.active :is(span,small,svg){color:#fffbe8}
+.scene-panel .metric-unit{font-family:"Microsoft YaHei",system-ui,sans-serif}
+body[data-page=model]:not(.presentation) .param-panel .panel-head{background:#eef0e5;color:#294a33;border-top:2px solid #a38d5d}
+body[data-page=model]:not(.presentation) .metric-value{font:500 clamp(19px,1.6vw,30px)/1.3 Georgia,serif;color:#163c2c}
+.presentation .studio-head{border:0;border-radius:3px;background:linear-gradient(100deg,#113527,#2b513c);padding:10px 18px}
+.presentation .studio-title h1{font-size:clamp(20px,1.9vw,30px)}
+.presentation .scene-panel .metrics{background:#f5f5ec}.presentation .metric-value{font-size:clamp(17px,1.6vw,26px);color:#1c412c}
+.presentation .scene-panel .metric-label{font-size:11px;color:#435947}.presentation .metric{padding:7px 13px}
+@media(max-width:740px){
+ body[data-page=home] .topbar{height:64px}.publication-home{padding-inline:16px}.optical-cover{margin-inline:-16px;min-height:0;display:block;padding-bottom:clamp(177px,42vw,270px)}
+ .optical-art{inset:auto 0 0;height:clamp(230px,61vw,370px);background-size:auto 113%;background-position:79% 57%}
+ .optical-cover::before{background:linear-gradient(to bottom,#0a2017 14%,#0a2017 38%,#0a2017c0 52%,transparent 72%)}
+ .optical-title{max-width:none;padding:27px 23px 0}.optical-title .edition{font-size:10px}.optical-title h1{font-size:clamp(39px,8.6vw,56px);line-height:1.08;margin:14px 0 11px}.optical-intro{font-size:13px;line-height:1.6}.optical-intro br{display:none}.optical-title .cover-actions{margin-top:16px}.optical-title .cover-actions button:first-child{padding:10px 14px}.optical-caption{font-size:10px;bottom:9px;right:13px}
+ .publication-home .press-index{padding:16px 0 14px}.press-index dl{gap:8px}.feature-section .press-heading{align-items:flex-start;flex-direction:column;gap:9px}.press-heading .feature-switch button{padding:7px 9px;font-size:12px}.specimen-panel{grid-template-columns:1fr}.specimen-photo img{height:clamp(165px,42vw,265px);min-height:0}.specimen-copy{padding:18px}.specimen-copy h3{font-size:25px}
+ .catalog-controls{gap:10px}.catalog-controls .library-search{flex-basis:100%;max-width:none}.chapter-select{margin-left:0}.chapter-select select{max-width:165px}
+ .presentation .studio-head{padding:8px 10px}.presentation .metric{padding:4px 8px}.presentation .scene-panel .metric-label{font-size:9px}.presentation .metric-value{font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){.specimen-photo img{transition:none}}
