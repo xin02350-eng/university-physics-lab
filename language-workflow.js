@@ -93,4 +93,12 @@ window.PhysicsEnglish['碰撞动能损失：']='Kinetic energy lost in collision
 Object.assign(window.PhysicsEnglish,{'已到达坡底':'End of the ramp reached','碰撞后 / SEPARATION':'After impact / SEPARATION','已停止':'Stopped','演示位移为 0—7.2 m；末帧读数仍对应匀速条件':'Display travel: 0–7.2 m. Final-frame readings retain the prescribed constant-speed conditions.'});
 Object.assign(window.PhysicsEnglish,{'拖动旋转 · 点编号看标注':'Drag to rotate · Select a number for its label','速度 v':'Velocity v','感应电流 I':'Induced current I','磁阻力 F':'Magnetic drag F'});
 window.PhysicsEnglish['项目已载入，时间已定位到演示区间末帧']='Project loaded; the saved time was moved to the end of the display interval.';
+Object.assign(window.PhysicsEnglish,{
+'三维显示暂时中断，正在恢复。你可以继续二维分析。':'3D display was interrupted and is recovering. You can continue with 2D analysis.',
+'器件资源未能完整载入，可以重试或继续二维分析。':'The apparatus could not finish loading. Retry or continue with 2D analysis.',
+'此设备暂不能打开交互三维，已为你显示可操作的二维分析。':'Interactive 3D is currently unavailable on this device. You can use the working 2D analysis.',
+'重新尝试三维':'Retry 3D','查看器件图库':'Apparatus gallery','继续二维分析':'Continue in 2D','器件结构预览':'Apparatus preview',
+'正在载入交互三维，实验参数已准备好':'Loading interactive 3D. Experiment parameters are ready.','先看二维分析':'Open 2D analysis',
+'三维图形尚未就绪，请稍候或使用二维分析':'3D is not ready yet. Please wait or use 2D analysis.','正在恢复三维显示':'Recovering the 3D display','实验条件与当前时刻已保留':'Experiment conditions and current time are retained','重试三维':'Retry 3D'
+});
 })();

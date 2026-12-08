@@ -1,0 +1,30 @@
+.graphics-notice{padding:1rem;border-block:1px solid #c6d2c1;background:#f0f4e9;color:#294f3d;font:0.875rem/1.65 'Segoe UI','Microsoft YaHei',sans-serif;flex-shrink:0}
+.graphics-notice p{margin:0 0 .5rem}.graphics-notice>div{display:flex;flex-wrap:wrap;gap:.5rem}
+.graphics-notice button,.graphics-notice a,.graphics-preview button{display:inline-flex;align-items:center;justify-content:center;min-height:2.75rem;padding:.5rem .85rem;border:1px solid #9eaf9c;border-radius:.2rem;background:#fffef9;color:#294f3d;font:inherit;cursor:pointer}
+.graphics-preview{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.75rem;padding:1rem;background:#f1f4ed;color:#294f3d;text-align:center}
+.graphics-preview img{display:block;max-width:100%;max-height:65%;object-fit:contain}.graphics-preview p{margin:0;font:0.875rem/1.6 'Microsoft YaHei',sans-serif}
+body[data-page="model"] .studio-head-actions #presentation{color:#fffef8!important}
+body.presentation .studio-head-actions #presentation{color:#294f3d!important}
+@media(pointer:coarse){
+ .topbar :is(button,a),.studio-head-actions :is(button,select),.spatial-toolbar :is(button,select),.scene-controls :is(button,select),.museum-view-switch button,.tabs button,.param-number,.param-option,.museum-comparisons button{min-height:2.75rem}
+ .scene-controls .icon-button,.topbar .icon-button{min-width:2.75rem}
+ .param-number,.param-label,.scene-annotations{font-size:.875rem}
+ .graphics-preview{padding:.75rem}
+}
+@media(pointer:coarse) and (max-height:600px){
+ body.presentation{height:auto!important;overflow-y:auto!important}
+ body.presentation .studio-page{position:relative!important;inset:auto!important;height:auto!important;min-height:100vh;max-height:none!important;overflow:visible!important}
+ body.presentation .studio-layout,body.presentation .studio-main,body.presentation .scene-panel{height:auto!important;max-height:none!important;overflow:visible!important}
+ body.presentation .studio-layout{position:static!important;flex:0 0 auto!important}
+ body.presentation .scene-wrap{height:360px!important;min-height:360px!important;flex:0 0 360px!important}
+ body.presentation[data-scene-view="2d"] .scene-wrap{height:430px!important;min-height:430px!important;flex:0 0 430px!important}
+}
+/* Class/attribute equivalents keep presentation usable without CSS :has(). */
+@media(max-width:760px){
+ body.presentation[data-coordinate-model="true"],body.presentation[data-scene-view="2d"]{height:auto!important;overflow-y:auto!important}
+ body.presentation[data-coordinate-model="true"] .studio-page,body.presentation[data-scene-view="2d"] .studio-page{position:relative!important;inset:auto!important;height:auto!important;min-height:100vh;max-height:none!important;overflow:visible!important}
+ body.presentation[data-coordinate-model="true"] .studio-layout,body.presentation[data-coordinate-model="true"] .studio-main,body.presentation[data-coordinate-model="true"] .scene-panel,body.presentation[data-scene-view="2d"] .studio-layout,body.presentation[data-scene-view="2d"] .studio-main,body.presentation[data-scene-view="2d"] .scene-panel{height:auto!important;max-height:none!important;overflow:visible!important}
+ body.presentation[data-coordinate-model="true"] .studio-layout,body.presentation[data-scene-view="2d"] .studio-layout{position:static!important;inset:auto!important;flex:0 0 auto!important}
+ body.presentation[data-coordinate-model="true"] .scene-wrap{height:360px!important;min-height:360px!important;flex:0 0 360px!important}
+ body.presentation[data-scene-view="2d"] .scene-wrap{height:430px!important;min-height:430px!important;flex:0 0 430px!important}
+}

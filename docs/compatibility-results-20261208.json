@@ -1,0 +1,461 @@
+{
+  "release": "v39",
+  "revision": "9509f62c1c4a",
+  "date": "2026-12-08",
+  "environment": "Windows; headless desktop browser engines and mobile emulation, not physical iPhone/Safari certification",
+  "baselineCommit": "065b47290f7b76f0510380f44e7e556564cecf0d",
+  "webgl1": {
+    "models": 48,
+    "presets": 144,
+    "status": "PASS",
+    "consoleErrors": 0,
+    "actualApi": "WebGL 1.0 (OpenGL ES 2.0 Chromium)"
+  },
+  "platform": [
+    {
+      "name": "all-144-2d-with-missing-apis-and-no-gpu",
+      "status": "PASS"
+    },
+    {
+      "name": "gzip-fallback-without-DecompressionStream",
+      "status": "PASS"
+    },
+    {
+      "name": "slow-cpu-network-and-lazy-homepage",
+      "status": "PASS"
+    },
+    {
+      "name": "reduced-motion-and-visibility-resume",
+      "status": "PASS"
+    },
+    {
+      "name": "pending-script-timeout-no-double-execution",
+      "status": "PASS"
+    },
+    {
+      "name": "mobile-presentation-without-css-has",
+      "status": "PASS"
+    },
+    {
+      "name": "gpu-shader-failure-opens-2d",
+      "status": "PASS"
+    }
+  ],
+  "recovery": [
+    {
+      "name": "context-loss-modern",
+      "status": "PASS"
+    },
+    {
+      "name": "context-loss-gl1",
+      "status": "PASS"
+    },
+    {
+      "name": "model-retry-503",
+      "status": "PASS"
+    },
+    {
+      "name": "model-retry-empty",
+      "status": "PASS"
+    },
+    {
+      "name": "model-retry-corrupt",
+      "status": "PASS"
+    },
+    {
+      "name": "model-persistent-failure-and-manual-retry",
+      "status": "PASS"
+    },
+    {
+      "name": "script-retry-503",
+      "status": "PASS"
+    },
+    {
+      "name": "script-retry-empty",
+      "status": "PASS"
+    },
+    {
+      "name": "script-retry-partial",
+      "status": "PASS"
+    },
+    {
+      "name": "cancel-model-load-2d",
+      "status": "PASS"
+    },
+    {
+      "name": "cancel-model-load-home",
+      "status": "PASS"
+    }
+  ],
+  "recoveryPixels": [
+    {
+      "runtime": "modern",
+      "mean": 0,
+      "fraction": 0
+    },
+    {
+      "runtime": "gl1",
+      "mean": 0.0016344523567310952,
+      "fraction": 6.843614168130954e-05
+    }
+  ],
+  "browsers": [
+    {
+      "name": "edge-desktop",
+      "home": {
+        "width": 1366,
+        "scroll": 1366
+      },
+      "model": {
+        "width": 1366,
+        "scroll": 1366,
+        "scene": {
+          "x": 19,
+          "y": 182.59375,
+          "width": 1328,
+          "height": 355.921875,
+          "top": 182.59375,
+          "right": 1347,
+          "bottom": 538.515625,
+          "left": 19
+        },
+        "status": "187",
+        "runtime": "187",
+        "metrics": [
+          "1s",
+          "2.554V",
+          "0.9446mA",
+          "0.3261mJ"
+        ]
+      },
+      "errors": []
+    },
+    {
+      "name": "firefox-desktop",
+      "home": {
+        "width": 1366,
+        "scroll": 1366
+      },
+      "model": {
+        "width": 1366,
+        "scroll": 1366,
+        "scene": {
+          "x": 19,
+          "y": 182.60000610351562,
+          "width": 1328,
+          "height": 355.86663818359375,
+          "top": 182.60000610351562,
+          "right": 1347,
+          "bottom": 538.4666442871094,
+          "left": 19
+        },
+        "status": "187",
+        "runtime": "187",
+        "metrics": [
+          "1s",
+          "2.709V",
+          "0.9291mA",
+          "0.3669mJ"
+        ]
+      },
+      "errors": []
+    },
+    {
+      "name": "webkit-desktop",
+      "home": {
+        "width": 1366,
+        "scroll": 1366
+      },
+      "model": {
+        "width": 1366,
+        "scroll": 1366,
+        "scene": {
+          "x": 19,
+          "y": 182.59375,
+          "width": 1328,
+          "height": 351.9375,
+          "top": 182.59375,
+          "right": 1347,
+          "bottom": 534.53125,
+          "left": 19
+        },
+        "status": "187",
+        "runtime": "187",
+        "metrics": [
+          "1s",
+          "3.996V",
+          "0.8004mA",
+          "0.7985mJ"
+        ]
+      },
+      "errors": []
+    },
+    {
+      "name": "iphone-webkit",
+      "home": {
+        "width": 390,
+        "scroll": 390
+      },
+      "model": {
+        "width": 390,
+        "scroll": 390,
+        "scene": {
+          "x": 11,
+          "y": 258,
+          "width": 368,
+          "height": 430,
+          "top": 258,
+          "right": 379,
+          "bottom": 688,
+          "left": 11
+        },
+        "status": "187",
+        "runtime": "187",
+        "metrics": [
+          "1s",
+          "2.513V",
+          "0.9487mA",
+          "0.3158mJ"
+        ]
+      },
+      "errors": []
+    },
+    {
+      "name": "pixel-chrome",
+      "home": {
+        "width": 393,
+        "scroll": 393
+      },
+      "model": {
+        "width": 393,
+        "scroll": 393,
+        "scene": {
+          "x": 11,
+          "y": 258,
+          "width": 371,
+          "height": 430,
+          "top": 258,
+          "right": 382,
+          "bottom": 688,
+          "left": 11
+        },
+        "status": "187",
+        "runtime": "187",
+        "metrics": [
+          "1s",
+          "1.596V",
+          "1.04mA",
+          "0.1273mJ"
+        ]
+      },
+      "errors": []
+    },
+    {
+      "name": "small-touch",
+      "home": {
+        "width": 320,
+        "scroll": 320
+      },
+      "model": {
+        "width": 320,
+        "scroll": 320,
+        "scene": {
+          "x": 11,
+          "y": 348,
+          "width": 298,
+          "height": 430,
+          "top": 348,
+          "right": 309,
+          "bottom": 778,
+          "left": 11
+        },
+        "status": "187",
+        "runtime": "187",
+        "metrics": [
+          "1s",
+          "1.722V",
+          "1.028mA",
+          "0.1483mJ"
+        ]
+      },
+      "errors": []
+    },
+    {
+      "name": "touch-landscape",
+      "home": {
+        "width": 844,
+        "scroll": 844
+      },
+      "model": {
+        "width": 844,
+        "scroll": 844,
+        "scene": {
+          "x": 19,
+          "y": 181.25,
+          "width": 806,
+          "height": 430,
+          "top": 181.25,
+          "right": 825,
+          "bottom": 611.25,
+          "left": 19
+        },
+        "status": "187",
+        "runtime": "187",
+        "metrics": [
+          "1s",
+          "1.681V",
+          "1.032mA",
+          "0.1413mJ"
+        ]
+      },
+      "errors": []
+    }
+  ],
+  "exports": [
+    {
+      "type": "chromium",
+      "status": "PASS",
+      "files": [
+        {
+          "name": "rc-circuit-data.csv",
+          "bytes": 8265
+        },
+        {
+          "name": "rc-circuit-scene.png",
+          "bytes": 283393
+        },
+        {
+          "name": "rc-circuit-summary.html",
+          "bytes": 380444
+        },
+        {
+          "name": "rc-circuit-project.json",
+          "bytes": 355
+        }
+      ]
+    },
+    {
+      "type": "firefox",
+      "status": "PASS",
+      "files": [
+        {
+          "name": "rc-circuit-data.csv",
+          "bytes": 8265
+        },
+        {
+          "name": "rc-circuit-scene.png",
+          "bytes": 207641
+        },
+        {
+          "name": "rc-circuit-summary.html",
+          "bytes": 279441
+        },
+        {
+          "name": "rc-circuit-project.json",
+          "bytes": 354
+        }
+      ]
+    },
+    {
+      "type": "webkit",
+      "status": "PASS",
+      "files": [
+        {
+          "name": "rc-circuit-data.csv",
+          "bytes": 8248
+        },
+        {
+          "name": "rc-circuit-scene.png",
+          "bytes": 199313
+        },
+        {
+          "name": "rc-circuit-summary.html",
+          "bytes": 268334
+        },
+        {
+          "name": "rc-circuit-project.json",
+          "bytes": 341
+        }
+      ]
+    }
+  ],
+  "modes": [
+    {
+      "mode": "normal",
+      "view": "3d",
+      "runtime": "187",
+      "actualApi": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "errors": []
+    },
+    {
+      "mode": "webgl1-only",
+      "view": "3d",
+      "runtime": "162",
+      "actualApi": "WebGL 1.0 (OpenGL ES 2.0 Chromium)",
+      "errors": []
+    },
+    {
+      "mode": "no-webgl",
+      "view": "2d",
+      "runtime": "pending",
+      "actualApi": null,
+      "errors": []
+    },
+    {
+      "mode": "missing-apis",
+      "view": "3d",
+      "runtime": "187",
+      "actualApi": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "errors": []
+    },
+    {
+      "mode": "no-weakref",
+      "view": "3d",
+      "runtime": "162",
+      "actualApi": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "errors": []
+    }
+  ],
+  "visualParity": [
+    {
+      "id": "rc-circuit",
+      "mean": 0.10076266222756558,
+      "changed": 1.479700360676963e-05,
+      "width": 983,
+      "height": 550
+    },
+    {
+      "id": "magnetic-orbit",
+      "mean": 0.05346165425216809,
+      "changed": 2.4278680405162617e-06,
+      "width": 968,
+      "height": 851
+    },
+    {
+      "id": "photoelectric-effect",
+      "mean": 0.07213978769711059,
+      "changed": 1.5294261593050288e-05,
+      "width": 968,
+      "height": 743
+    },
+    {
+      "id": "venturi-flow",
+      "mean": 0.06801874287123524,
+      "changed": 9.248127254231018e-06,
+      "width": 983,
+      "height": 550
+    },
+    {
+      "id": "matter-wave-uncertainty",
+      "mean": 0.029651026080843933,
+      "changed": 0,
+      "width": 983,
+      "height": 685
+    }
+  ],
+  "buildReproducibleAcrossTwoDependencyLocations": true,
+  "bundles": {
+    "sculpture.js": "7116bc349678ff5f4e01a31c8321a2b0ffff4e136b0dafc44e75f67e340cda74",
+    "sculpture-legacy.js": "19d14a24767de3782082201319fb1559b9e78fb6d45a427c42ca30f12e05caf3"
+  }
+}

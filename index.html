@@ -10,7 +10,7 @@
     const failed=[];
     window.addEventListener('error',e=>{const tag=e.target?.tagName;if(tag==='SCRIPT'||tag==='LINK'&&e.target.rel==='stylesheet')failed.push(e.target.src||e.target.href);else if(e.target===window&&e.message)failed.push(e.message);},true);
     document.addEventListener('DOMContentLoaded',()=>{
-      const complete=window.PHYSICS_MODELS?.length===48&&window.PhysicsStudio&&window.PhysicsLocale&&window.PhysicsScene&&window.PhysicsMechanisms&&window.PhysicsSculpture;
+      const complete=window.PHYSICS_MODELS?.length===48&&window.PhysicsStudio&&window.PhysicsLocale&&window.PhysicsScene&&window.PhysicsMechanisms&&window.PhysicsSculpture&&window.PhysicsCompatibility;
       if(!failed.length&&complete)return;
       window.PhysicsStartupErrors=failed;
       if(window.PhysicsStudio?.state){PhysicsStudio.state.running=false;PhysicsStudio.state.page='loading-error';}
@@ -25,24 +25,26 @@
     },{once:true});
   })();
   </script>
+  <script src="compatibility.js?v=39-9509f62c1c4a"></script>
   <link rel="icon" type="image/jpeg" href="assets/seu-emblem.jpg">
-  <link rel="stylesheet" href="studio.css?v=38-afb4ee11b113">
-  <link rel="stylesheet" href="seu-theme.css?v=38-afb4ee11b113">
-  <link rel="stylesheet" href="editorial.css?v=38-afb4ee11b113">
-  <link rel="stylesheet" href="interior.css?v=38-afb4ee11b113">
-  <link rel="stylesheet" href="precision.css?v=38-afb4ee11b113">
-  <link rel="stylesheet" href="exhibition.css?v=38-afb4ee11b113">
-  <link rel="stylesheet" href="publication.css?v=38-afb4ee11b113">
-  <link rel="stylesheet" href="electrical-exhibition.css?v=38-afb4ee11b113">
-  <link rel="stylesheet" href="studio-refinement.css?v=38-afb4ee11b113">
-<link rel="stylesheet" href="electron-museum.css?v=38-afb4ee11b113">
-<link rel="stylesheet" href="gallery-design.css?v=38-afb4ee11b113">
-<link rel="stylesheet" href="gallery-home.css?v=38-afb4ee11b113">
-<link rel="stylesheet" href="component-inspection.css?v=38-afb4ee11b113">
-<link rel="stylesheet" href="language.css?v=38-afb4ee11b113">
-<link rel="stylesheet" href="scientific-coordinates.css?v=38-afb4ee11b113">
-<link rel="stylesheet" href="scene-annotations.css?v=38-afb4ee11b113">
-<link rel="stylesheet" href="guide-presentation.css?v=38-afb4ee11b113">
+  <link rel="stylesheet" href="studio.css?v=39-9509f62c1c4a">
+  <link rel="stylesheet" href="seu-theme.css?v=39-9509f62c1c4a">
+  <link rel="stylesheet" href="editorial.css?v=39-9509f62c1c4a">
+  <link rel="stylesheet" href="interior.css?v=39-9509f62c1c4a">
+  <link rel="stylesheet" href="precision.css?v=39-9509f62c1c4a">
+  <link rel="stylesheet" href="exhibition.css?v=39-9509f62c1c4a">
+  <link rel="stylesheet" href="publication.css?v=39-9509f62c1c4a">
+  <link rel="stylesheet" href="electrical-exhibition.css?v=39-9509f62c1c4a">
+  <link rel="stylesheet" href="studio-refinement.css?v=39-9509f62c1c4a">
+<link rel="stylesheet" href="electron-museum.css?v=39-9509f62c1c4a">
+<link rel="stylesheet" href="gallery-design.css?v=39-9509f62c1c4a">
+<link rel="stylesheet" href="gallery-home.css?v=39-9509f62c1c4a">
+<link rel="stylesheet" href="component-inspection.css?v=39-9509f62c1c4a">
+<link rel="stylesheet" href="language.css?v=39-9509f62c1c4a">
+<link rel="stylesheet" href="scientific-coordinates.css?v=39-9509f62c1c4a">
+<link rel="stylesheet" href="scene-annotations.css?v=39-9509f62c1c4a">
+<link rel="stylesheet" href="guide-presentation.css?v=39-9509f62c1c4a">
+<link rel="stylesheet" href="compatibility.css?v=39-9509f62c1c4a">
 </head>
 <body>
   <button class="skip-main" type="button" onclick="document.getElementById('app').focus()">跳到主要内容</button>
@@ -77,29 +79,29 @@
   <dialog id="modal" aria-labelledby="modal-title"><div id="modal-content"></div></dialog>
   <div id="toast" role="status" aria-live="polite"></div>
   <script>window.PHYSICS_MODELS=[];</script>
-  <script src="models/upper.js?v=38-afb4ee11b113"></script>
-  <script src="models/waves-thermal.js?v=38-afb4ee11b113"></script>
-  <script src="models/modern.js?v=38-afb4ee11b113"></script>
-  <script src="presentation-upper.js?v=38-afb4ee11b113"></script>
-  <script src="presentation-waves.js?v=38-afb4ee11b113"></script>
-  <script src="presentation-modern.js?v=38-afb4ee11b113"></script>
-  <script src="scene-renderer.js?v=38-afb4ee11b113"></script>
-  <script src="scene-extras.js?v=38-afb4ee11b113"></script>
-  <script src="scene-complete.js?v=38-afb4ee11b113"></script><script src="scene-professional.js?v=38-afb4ee11b113"></script>
-  <script src="analysis-core.js?v=38-afb4ee11b113"></script>
-  <script src="spatial-previews.js?v=38-afb4ee11b113"></script><script src="precision-assets.js?v=38-afb4ee11b113"></script><script src="sculpture.js?v=38-afb4ee11b113"></script><script src="scene-keys.js?v=38-afb4ee11b113"></script><script src="mechanisms.js?v=38-afb4ee11b113"></script><script src="language-ui.js?v=38-afb4ee11b113"></script><script src="language-science.js?v=38-afb4ee11b113"></script><script src="language-models.js?v=38-afb4ee11b113"></script><script src="language-details.js?v=38-afb4ee11b113"></script>
-<script src="language-upper.js?v=38-afb4ee11b113"></script>
-<script src="language-waves.js?v=38-afb4ee11b113"></script>
-<script src="language-thermal-optics.js?v=38-afb4ee11b113"></script>
-<script src="language-modern.js?v=38-afb4ee11b113"></script>
-<script src="language-nuclear.js?v=38-afb4ee11b113"></script>
-<script src="language-results.js?v=38-afb4ee11b113"></script>
-<script src="language-apparatus.js?v=38-afb4ee11b113"></script>
-<script src="language-wave-apparatus.js?v=38-afb4ee11b113"></script>
-<script src="language-modern-apparatus.js?v=38-afb4ee11b113"></script>
-<script src="language-export.js?v=38-afb4ee11b113"></script>
-<script src="language-workflow.js?v=38-afb4ee11b113"></script>
-<script src="language-supplement.js?v=38-afb4ee11b113"></script><script src="language.js?v=38-afb4ee11b113"></script><script src="scene-annotations.js?v=38-afb4ee11b113"></script><script src="guide-routes.js?v=38-afb4ee11b113"></script>
-<script src="studio.js?v=38-afb4ee11b113"></script>
+  <script src="models/upper.js?v=39-9509f62c1c4a"></script>
+  <script src="models/waves-thermal.js?v=39-9509f62c1c4a"></script>
+  <script src="models/modern.js?v=39-9509f62c1c4a"></script>
+  <script src="presentation-upper.js?v=39-9509f62c1c4a"></script>
+  <script src="presentation-waves.js?v=39-9509f62c1c4a"></script>
+  <script src="presentation-modern.js?v=39-9509f62c1c4a"></script>
+  <script src="scene-renderer.js?v=39-9509f62c1c4a"></script>
+  <script src="scene-extras.js?v=39-9509f62c1c4a"></script>
+  <script src="scene-complete.js?v=39-9509f62c1c4a"></script><script src="scene-professional.js?v=39-9509f62c1c4a"></script>
+  <script src="analysis-core.js?v=39-9509f62c1c4a"></script>
+  <script src="spatial-previews.js?v=39-9509f62c1c4a"></script><script src="precision-assets.js?v=39-9509f62c1c4a"></script><script>window.PhysicsGraphicsRevision="39-9509f62c1c4a";</script><script src="graphics-runtime.js?v=39-9509f62c1c4a"></script><script src="scene-keys.js?v=39-9509f62c1c4a"></script><script src="mechanisms.js?v=39-9509f62c1c4a"></script><script src="language-ui.js?v=39-9509f62c1c4a"></script><script src="language-science.js?v=39-9509f62c1c4a"></script><script src="language-models.js?v=39-9509f62c1c4a"></script><script src="language-details.js?v=39-9509f62c1c4a"></script>
+<script src="language-upper.js?v=39-9509f62c1c4a"></script>
+<script src="language-waves.js?v=39-9509f62c1c4a"></script>
+<script src="language-thermal-optics.js?v=39-9509f62c1c4a"></script>
+<script src="language-modern.js?v=39-9509f62c1c4a"></script>
+<script src="language-nuclear.js?v=39-9509f62c1c4a"></script>
+<script src="language-results.js?v=39-9509f62c1c4a"></script>
+<script src="language-apparatus.js?v=39-9509f62c1c4a"></script>
+<script src="language-wave-apparatus.js?v=39-9509f62c1c4a"></script>
+<script src="language-modern-apparatus.js?v=39-9509f62c1c4a"></script>
+<script src="language-export.js?v=39-9509f62c1c4a"></script>
+<script src="language-workflow.js?v=39-9509f62c1c4a"></script>
+<script src="language-supplement.js?v=39-9509f62c1c4a"></script><script src="language.js?v=39-9509f62c1c4a"></script><script src="scene-annotations.js?v=39-9509f62c1c4a"></script><script src="guide-routes.js?v=39-9509f62c1c4a"></script>
+<script src="studio.js?v=39-9509f62c1c4a"></script>
 </body>
 </html>

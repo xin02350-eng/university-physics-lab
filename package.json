@@ -1,0 +1,23 @@
+{
+  "name": "university-physics-lab",
+  "version": "39.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node build-runtime.cjs",
+    "test:browsers": "node tests/test-browsers.cjs",
+    "test:recovery": "node tests/test-recovery.cjs",
+    "test:platform": "node tests/test-platform.cjs",
+    "test:gl1": "node tests/test-gl1-all.cjs",
+    "test:exports": "node tests/test-exports.cjs",
+    "test:parity": "node tests/test-visual-parity.cjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "fflate": "0.8.2",
+    "three": "0.187.0",
+    "three-legacy": "npm:three@0.162.0",
+    "three-bvh-csg": "0.0.18",
+    "three-mesh-bvh": "0.9.7",
+    "playwright": "1.65.1"
+  }
+}

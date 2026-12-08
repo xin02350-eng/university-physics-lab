@@ -1,0 +1,2193 @@
+{
+  "rows": [
+    {
+      "id": "projectile",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.0812030293372283
+        },
+        {
+          "key": "end",
+          "time": 2.1624060586744567
+        },
+        {
+          "key": "after",
+          "time": 2.7030075733430707,
+          "probe": true
+        }
+      ]
+    },
+    {
+      "id": "projectile",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.2763557313573033
+        },
+        {
+          "key": "end",
+          "time": 2.5527114627146066
+        },
+        {
+          "key": "after",
+          "time": 3.1908893283932582,
+          "probe": true
+        }
+      ]
+    },
+    {
+      "id": "projectile",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 2.019738046588355
+        },
+        {
+          "key": "end",
+          "time": 4.03947609317671
+        },
+        {
+          "key": "after",
+          "time": 5.049345116470888,
+          "probe": true
+        }
+      ]
+    },
+    {
+      "id": "circular-motion",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.1099999999999999
+        },
+        {
+          "key": "late",
+          "time": 2.4899999999999998
+        }
+      ]
+    },
+    {
+      "id": "circular-motion",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.1099999999999999
+        },
+        {
+          "key": "late",
+          "time": 2.4899999999999998
+        }
+      ]
+    },
+    {
+      "id": "circular-motion",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 0.37
+        },
+        {
+          "key": "late",
+          "time": 0.83
+        }
+      ]
+    },
+    {
+      "id": "river-crossing",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 10
+        },
+        {
+          "key": "end",
+          "time": 20
+        },
+        {
+          "key": "after",
+          "time": 25,
+          "probe": true
+        }
+      ]
+    },
+    {
+      "id": "river-crossing",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 11.547005383792515
+        },
+        {
+          "key": "end",
+          "time": 23.09401076758503
+        },
+        {
+          "key": "after",
+          "time": 28.867513459481287,
+          "probe": true
+        }
+      ]
+    },
+    {
+      "id": "river-crossing",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 21.213203435596423
+        },
+        {
+          "key": "end",
+          "time": 42.426406871192846
+        },
+        {
+          "key": "after",
+          "time": 53.03300858899106,
+          "probe": true
+        }
+      ]
+    },
+    {
+      "id": "incline-friction",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.0300442662021942
+        },
+        {
+          "key": "end",
+          "time": 2.0600885324043885
+        },
+        {
+          "key": "after",
+          "time": 2.575110665505486,
+          "probe": true
+        }
+      ]
+    },
+    {
+      "id": "incline-friction",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "incline-friction",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 0.7593692222144126
+        },
+        {
+          "key": "end",
+          "time": 1.5187384444288252
+        },
+        {
+          "key": "after",
+          "time": 1.8984230555360315,
+          "probe": true
+        }
+      ]
+    },
+    {
+      "id": "atwood-machine",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 0.75
+        },
+        {
+          "key": "end",
+          "time": 1.5
+        },
+        {
+          "key": "after",
+          "time": 1.875,
+          "probe": true
+        }
+      ]
+    },
+    {
+      "id": "atwood-machine",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 0.75
+        },
+        {
+          "key": "end",
+          "time": 1.5
+        },
+        {
+          "key": "after",
+          "time": 1.875,
+          "probe": true
+        }
+      ]
+    },
+    {
+      "id": "atwood-machine",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 0.75
+        },
+        {
+          "key": "end",
+          "time": 1.5
+        },
+        {
+          "key": "after",
+          "time": 1.875,
+          "probe": true
+        }
+      ]
+    },
+    {
+      "id": "collision-lab",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 2
+        },
+        {
+          "key": "end",
+          "time": 4
+        },
+        {
+          "key": "after",
+          "time": 5,
+          "probe": true
+        }
+      ]
+    },
+    {
+      "id": "collision-lab",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 2
+        },
+        {
+          "key": "end",
+          "time": 4
+        },
+        {
+          "key": "after",
+          "time": 5,
+          "probe": true
+        }
+      ]
+    },
+    {
+      "id": "collision-lab",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 2
+        },
+        {
+          "key": "end",
+          "time": 4
+        },
+        {
+          "key": "after",
+          "time": 5,
+          "probe": true
+        }
+      ]
+    },
+    {
+      "id": "work-braking",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.27420998980632
+        },
+        {
+          "key": "end",
+          "time": 2.54841997961264
+        },
+        {
+          "key": "after",
+          "time": 3.1855249745157996,
+          "probe": true
+        }
+      ]
+    },
+    {
+      "id": "work-braking",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 2.54841997961264
+        },
+        {
+          "key": "end",
+          "time": 5.09683995922528
+        },
+        {
+          "key": "after",
+          "time": 6.371049949031599,
+          "probe": true
+        }
+      ]
+    },
+    {
+      "id": "work-braking",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 6.1162079510703355
+        },
+        {
+          "key": "end",
+          "time": 12.232415902140671
+        },
+        {
+          "key": "after",
+          "time": 15.29051987767584,
+          "probe": true
+        }
+      ]
+    },
+    {
+      "id": "rolling-race",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.0571954561377213
+        },
+        {
+          "key": "end",
+          "time": 2.1143909122754425
+        },
+        {
+          "key": "after",
+          "time": 2.6429886403443033,
+          "probe": true
+        }
+      ]
+    },
+    {
+      "id": "rolling-race",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.220744162374325
+        },
+        {
+          "key": "end",
+          "time": 2.44148832474865
+        },
+        {
+          "key": "after",
+          "time": 3.0518604059358125,
+          "probe": true
+        }
+      ]
+    },
+    {
+      "id": "rolling-race",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.0684999536108848
+        },
+        {
+          "key": "end",
+          "time": 2.1369999072217696
+        },
+        {
+          "key": "after",
+          "time": 2.671249884027212,
+          "probe": true
+        }
+      ]
+    },
+    {
+      "id": "venturi-flow",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "venturi-flow",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "venturi-flow",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "electric-dipole",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "electric-dipole",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "electric-dipole",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "gauss-sphere",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "gauss-sphere",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "gauss-sphere",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "dielectric-capacitor",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "dielectric-capacitor",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "dielectric-capacitor",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "rc-circuit",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1
+        },
+        {
+          "key": "late",
+          "time": 7
+        }
+      ]
+    },
+    {
+      "id": "rc-circuit",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1
+        },
+        {
+          "key": "late",
+          "time": 7
+        }
+      ]
+    },
+    {
+      "id": "rc-circuit",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 23.5
+        },
+        {
+          "key": "late",
+          "time": 164.5
+        }
+      ]
+    },
+    {
+      "id": "parallel-wires",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "parallel-wires",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "parallel-wires",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "magnetic-orbit",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.3217830985649377
+        },
+        {
+          "key": "late",
+          "time": 2.9650810048889142
+        }
+      ]
+    },
+    {
+      "id": "magnetic-orbit",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 2426.995570137819
+        },
+        {
+          "key": "late",
+          "time": 5444.341414092945
+        }
+      ]
+    },
+    {
+      "id": "magnetic-orbit",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 0.528713239425975
+        },
+        {
+          "key": "late",
+          "time": 1.1860324019555655
+        }
+      ]
+    },
+    {
+      "id": "motional-emf",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.8
+        },
+        {
+          "key": "end",
+          "time": 3.6
+        },
+        {
+          "key": "after",
+          "time": 4.5,
+          "probe": true
+        }
+      ]
+    },
+    {
+      "id": "motional-emf",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.8
+        },
+        {
+          "key": "end",
+          "time": 3.6
+        },
+        {
+          "key": "after",
+          "time": 4.5,
+          "probe": true
+        }
+      ]
+    },
+    {
+      "id": "motional-emf",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.2
+        },
+        {
+          "key": "end",
+          "time": 2.4
+        },
+        {
+          "key": "after",
+          "time": 3,
+          "probe": true
+        }
+      ]
+    },
+    {
+      "id": "rl-circuit",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 0.25
+        },
+        {
+          "key": "late",
+          "time": 1.75
+        }
+      ]
+    },
+    {
+      "id": "rl-circuit",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 0.25
+        },
+        {
+          "key": "late",
+          "time": 1.75
+        }
+      ]
+    },
+    {
+      "id": "rl-circuit",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 2
+        },
+        {
+          "key": "late",
+          "time": 14
+        }
+      ]
+    },
+    {
+      "id": "rotating-coil",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "rotating-coil",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "rotating-coil",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "harmonic-motion",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 0.5811946409141118
+        },
+        {
+          "key": "late",
+          "time": 1.303760951239764
+        },
+        {
+          "key": "compression",
+          "time": 2.356194490192345
+        }
+      ]
+    },
+    {
+      "id": "harmonic-motion",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.1623892818282235
+        },
+        {
+          "key": "late",
+          "time": 2.607521902479528
+        },
+        {
+          "key": "compression",
+          "time": 4.71238898038469
+        }
+      ]
+    },
+    {
+      "id": "harmonic-motion",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 0.5811946409141118
+        },
+        {
+          "key": "late",
+          "time": 1.303760951239764
+        },
+        {
+          "key": "compression",
+          "time": 1.9636944901923448
+        }
+      ]
+    },
+    {
+      "id": "oscillator-energy",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 0.5198362900970137
+        },
+        {
+          "key": "late",
+          "time": 1.1661192453527605
+        }
+      ]
+    },
+    {
+      "id": "oscillator-energy",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 0.5198362900970137
+        },
+        {
+          "key": "late",
+          "time": 1.1661192453527605
+        }
+      ]
+    },
+    {
+      "id": "oscillator-energy",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.0396725801940274
+        },
+        {
+          "key": "late",
+          "time": 2.332238490705521
+        }
+      ]
+    },
+    {
+      "id": "beat-lissajous",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.8499999999999983
+        },
+        {
+          "key": "late",
+          "time": 4.149999999999996
+        }
+      ]
+    },
+    {
+      "id": "beat-lissajous",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 0.37
+        },
+        {
+          "key": "late",
+          "time": 0.83
+        }
+      ]
+    },
+    {
+      "id": "beat-lissajous",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 0.37
+        },
+        {
+          "key": "late",
+          "time": 0.83
+        }
+      ]
+    },
+    {
+      "id": "damped-oscillator",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 0.5811946409141118
+        },
+        {
+          "key": "late",
+          "time": 8
+        },
+        {
+          "key": "compression",
+          "time": 0.7916069411491505
+        }
+      ]
+    },
+    {
+      "id": "damped-oscillator",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 0.5811946409141118
+        },
+        {
+          "key": "late",
+          "time": 4.885176576332128
+        }
+      ]
+    },
+    {
+      "id": "damped-oscillator",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 0.5811946409141118
+        },
+        {
+          "key": "late",
+          "time": 4.885176576332128
+        }
+      ]
+    },
+    {
+      "id": "forced-resonance",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 0.5811946409141118
+        },
+        {
+          "key": "late",
+          "time": 1.303760951239764
+        },
+        {
+          "key": "compression",
+          "time": 1.1780972450961724
+        }
+      ]
+    },
+    {
+      "id": "forced-resonance",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 0.5811946409141118
+        },
+        {
+          "key": "late",
+          "time": 1.303760951239764
+        },
+        {
+          "key": "compression",
+          "time": 1.1780972450961724
+        }
+      ]
+    },
+    {
+      "id": "forced-resonance",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 0.8185840012874813
+        },
+        {
+          "key": "late",
+          "time": 1.8362830299151607
+        },
+        {
+          "key": "compression",
+          "time": 1.4446139326816356
+        }
+      ]
+    },
+    {
+      "id": "travelling-wave",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 0.37
+        },
+        {
+          "key": "late",
+          "time": 0.83
+        }
+      ]
+    },
+    {
+      "id": "travelling-wave",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 0.37
+        },
+        {
+          "key": "late",
+          "time": 0.83
+        }
+      ]
+    },
+    {
+      "id": "travelling-wave",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 0.74
+        },
+        {
+          "key": "late",
+          "time": 1.66
+        }
+      ]
+    },
+    {
+      "id": "standing-wave",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 0.011700427342623002
+        },
+        {
+          "key": "late",
+          "time": 0.026246904579397545
+        }
+      ]
+    },
+    {
+      "id": "standing-wave",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 0.011700427342623002
+        },
+        {
+          "key": "late",
+          "time": 0.026246904579397545
+        }
+      ]
+    },
+    {
+      "id": "standing-wave",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 0.007800284895082001
+        },
+        {
+          "key": "late",
+          "time": 0.01749793638626503
+        }
+      ]
+    },
+    {
+      "id": "wave-interference",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 0.37
+        },
+        {
+          "key": "late",
+          "time": 0.83
+        }
+      ]
+    },
+    {
+      "id": "wave-interference",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 0.37
+        },
+        {
+          "key": "late",
+          "time": 0.83
+        }
+      ]
+    },
+    {
+      "id": "wave-interference",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 0.37
+        },
+        {
+          "key": "late",
+          "time": 0.83
+        }
+      ]
+    },
+    {
+      "id": "acoustic-doppler",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 0.03363636363636364
+        },
+        {
+          "key": "late",
+          "time": 0.07545454545454545
+        }
+      ]
+    },
+    {
+      "id": "acoustic-doppler",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 0.03363636363636364
+        },
+        {
+          "key": "late",
+          "time": 0.07545454545454545
+        }
+      ]
+    },
+    {
+      "id": "acoustic-doppler",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 0.024666666666666667
+        },
+        {
+          "key": "late",
+          "time": 0.05533333333333333
+        }
+      ]
+    },
+    {
+      "id": "slit-diffraction",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "slit-diffraction",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "slit-diffraction",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "thin-film",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "thin-film",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "thin-film",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "polarization",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "polarization",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "polarization",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "thin-lens",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "thin-lens",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "thin-lens",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "ideal-gas",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "ideal-gas",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "ideal-gas",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "maxwell-speeds",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "maxwell-speeds",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "maxwell-speeds",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "thermodynamic-paths",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 0.5
+        },
+        {
+          "key": "end",
+          "time": 1
+        },
+        {
+          "key": "after",
+          "time": 1.25,
+          "probe": true
+        }
+      ]
+    },
+    {
+      "id": "thermodynamic-paths",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 0.5
+        },
+        {
+          "key": "end",
+          "time": 1
+        },
+        {
+          "key": "after",
+          "time": 1.25,
+          "probe": true
+        }
+      ]
+    },
+    {
+      "id": "thermodynamic-paths",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 0.5
+        },
+        {
+          "key": "end",
+          "time": 1
+        },
+        {
+          "key": "after",
+          "time": 1.25,
+          "probe": true
+        }
+      ]
+    },
+    {
+      "id": "carnot-cycle",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 0.37
+        },
+        {
+          "key": "late",
+          "time": 0.83
+        }
+      ]
+    },
+    {
+      "id": "carnot-cycle",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 0.37
+        },
+        {
+          "key": "late",
+          "time": 0.83
+        }
+      ]
+    },
+    {
+      "id": "carnot-cycle",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 0.37
+        },
+        {
+          "key": "late",
+          "time": 0.83
+        }
+      ]
+    },
+    {
+      "id": "entropy-processes",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 0.5
+        },
+        {
+          "key": "end",
+          "time": 1
+        },
+        {
+          "key": "after",
+          "time": 1.25,
+          "probe": true
+        }
+      ]
+    },
+    {
+      "id": "entropy-processes",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 0.5
+        },
+        {
+          "key": "end",
+          "time": 1
+        },
+        {
+          "key": "after",
+          "time": 1.25,
+          "probe": true
+        }
+      ]
+    },
+    {
+      "id": "entropy-processes",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 0.5
+        },
+        {
+          "key": "end",
+          "time": 1
+        },
+        {
+          "key": "after",
+          "time": 1.25,
+          "probe": true
+        }
+      ]
+    },
+    {
+      "id": "lorentz-spacetime",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "lorentz-spacetime",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "lorentz-spacetime",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "relativistic-energy",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "relativistic-energy",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "relativistic-energy",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "blackbody-spectrum",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "blackbody-spectrum",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "blackbody-spectrum",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "photoelectric-effect",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "photoelectric-effect",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "photoelectric-effect",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "compton-scattering",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "compton-scattering",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "compton-scattering",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "hydrogen-spectrum",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.48
+        },
+        {
+          "key": "late",
+          "time": 3.32
+        }
+      ]
+    },
+    {
+      "id": "hydrogen-spectrum",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.48
+        },
+        {
+          "key": "late",
+          "time": 3.32
+        }
+      ]
+    },
+    {
+      "id": "hydrogen-spectrum",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.48
+        },
+        {
+          "key": "late",
+          "time": 3.32
+        }
+      ]
+    },
+    {
+      "id": "matter-wave-uncertainty",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 0.48372759393193265
+        },
+        {
+          "key": "late",
+          "time": 2.764157679611044
+        }
+      ]
+    },
+    {
+      "id": "matter-wave-uncertainty",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 0.03023297462074579
+        },
+        {
+          "key": "late",
+          "time": 0.17275985497569024
+        }
+      ]
+    },
+    {
+      "id": "matter-wave-uncertainty",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 48.372759393193256
+        },
+        {
+          "key": "late",
+          "time": 276.41576796110434
+        }
+      ]
+    },
+    {
+      "id": "infinite-well",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.3564488544361901
+        },
+        {
+          "key": "late",
+          "time": 3.0428447275190207
+        }
+      ]
+    },
+    {
+      "id": "infinite-well",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 0.5813352233297958
+        },
+        {
+          "key": "late",
+          "time": 1.304076311793866
+        }
+      ]
+    },
+    {
+      "id": "infinite-well",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 0.33911221360904753
+        },
+        {
+          "key": "late",
+          "time": 0.7607111818797552
+        }
+      ]
+    },
+    {
+      "id": "quantum-tunneling",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "quantum-tunneling",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "quantum-tunneling",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "radioactive-decay",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 5
+        },
+        {
+          "key": "late",
+          "time": 50
+        }
+      ]
+    },
+    {
+      "id": "radioactive-decay",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 4
+        },
+        {
+          "key": "late",
+          "time": 40
+        }
+      ]
+    },
+    {
+      "id": "radioactive-decay",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 10
+        },
+        {
+          "key": "late",
+          "time": 100
+        }
+      ]
+    },
+    {
+      "id": "nuclear-binding",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "nuclear-binding",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "nuclear-binding",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "particle-conservation",
+      "preset": 0,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "particle-conservation",
+      "preset": 1,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    },
+    {
+      "id": "particle-conservation",
+      "preset": 2,
+      "samples": [
+        {
+          "key": "middle",
+          "time": 1.37
+        },
+        {
+          "key": "late",
+          "time": 4.19
+        }
+      ]
+    }
+  ]
+}
