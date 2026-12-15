@@ -309,7 +309,7 @@ async function fetchModel(id,info){
    const buffer=attempt?bytes:await unpackModel(bytes,control.signal,legacy);
    if(buffer.byteLength<12||new DataView(buffer).getUint32(0,true)!==0x46546c67)throw Error('Invalid model');
    await verifyBuffer(buffer,info);
-   if(!attempt&&!legacy&&globalThis.crypto?.subtle&&info.sha256)window.PhysicsCompatibility.keepPacked(url.href,bytes);
+   if(!attempt&&!legacy&&!response.headers.has('X-Lab-Verified')&&globalThis.crypto?.subtle&&info.sha256)window.PhysicsCompatibility.keepPacked(url.href,bytes);
    return buffer;
    }catch(error){
    if((control.signal.aborted&&!expired)||attempt)throw error;

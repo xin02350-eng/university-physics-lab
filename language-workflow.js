@@ -1,4 +1,5 @@
 (()=>{const rows=`
+离线演示 :: Offline presentation
 转动线圈，观察磁通量与感应电动势的相位关系。 :: Rotate the coil to compare the phases of magnetic flux and induced EMF.
 沿探测器中的粒子轨迹，检验碰撞前后的守恒关系。 :: Trace particles through the detector and test conservation laws.
 调节空气隙，观察明暗环的位置与间距。 :: Vary the air gap to observe the positions and spacing of the fringes.

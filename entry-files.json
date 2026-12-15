@@ -55,6 +55,7 @@
     "language.js",
     "scene-annotations.js",
     "guide-routes.js",
+    "offline.js",
     "studio.js"
   ],
   "catalogue": [
