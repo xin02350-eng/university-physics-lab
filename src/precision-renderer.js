@@ -105,20 +105,29 @@ function material(color,options={}){
  return m;
 }
 export function createPrecisionHelpers(dynamic){
+ // Mesh transforms remain independent. Mutable paths and surfaces are never pooled.
+ const spheres=new Map(),rods=new Map();
+ function solid(pool,r,make){
+  if(!pool.has(r))pool.set(r,make());
+  return pool.get(r);
+ }
  const mesh=(geometry,mat,parent=dynamic)=>{const o=new T.Mesh(geometry,mat);o.castShadow=mat.metalness>.6&&!(mat.transmission>0||mat.opacity<.6);o.receiveShadow=o.castShadow;parent.add(o);return o;};
  const setRod=(o,a,b)=>{const A=new T.Vector3(...a),B=new T.Vector3(...b),v=B.clone().sub(A);o.position.copy(A.add(B).multiplyScalar(.5));o.scale.y=Math.max(.000001,v.length());if(v.lengthSq()>1e-14)o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize());};
- const rod=(a,b,r=.012,mat=material('#456b54'),parent=dynamic)=>{const o=mesh(new T.CylinderGeometry(r,r,1,48),mat,parent);setRod(o,a,b);return o;};
+ const rod=(a,b,r=.012,mat=material('#456b54'),parent=dynamic)=>{const o=mesh(solid(rods,r,()=>new T.CylinderGeometry(r,r,1,48)),mat,parent);setRod(o,a,b);return o;};
  const traceMaterials=new Map();const line=(points,color=PALETTE.teal,radius=.010,parent=dynamic)=>{const c=new T.Color(color),key=c.getHexString();let m=traceMaterials.get(key);if(!m){m=new T.MeshBasicMaterial({color:c,toneMapped:false});traceMaterials.set(key,m);}const o=tube(points,radius,m,parent);o.castShadow=false;o.receiveShadow=false;o.userData.noAO=true;return o;};
  const setLine=(o,points)=>{
   if(o.userData.tubeRadius){setTube(o,points);return;}
   let a=o.geometry.getAttribute('position');if(!a||a.count!==points.length){o.geometry.dispose();o.geometry=new T.BufferGeometry();a=new T.BufferAttribute(new Float32Array(points.length*3),3);o.geometry.setAttribute('position',a);}
   for(let i=0;i<points.length;i++)a.setXYZ(i,...points[i]);a.needsUpdate=true;o.geometry.computeBoundingSphere();
  };
+ const ringTables=new Map();
  const setTube=(o,points)=>{
   const sides=o.userData.tubeSides||8,N=points.length,r=o.userData.tubeRadius;let g=o.geometry;
+  if(!ringTables.has(sides))ringTables.set(sides,Array.from({length:sides},(_,j)=>[Math.cos(TAU*j/sides),Math.sin(TAU*j/sides)]));
+  const ring=ringTables.get(sides);
   if(g.getAttribute('position')?.count!==N*sides){g.dispose();g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(N*sides*3),3));g.setAttribute('normal',new T.BufferAttribute(new Float32Array(N*sides*3),3));const ind=[];for(let i=0;i<N-1;i++)for(let j=0;j<sides;j++){const a=i*sides+j,b=i*sides+(j+1)%sides;ind.push(a,b,a+sides,b,b+sides,a+sides);}g.setIndex(ind);o.geometry=g;}
   const pos=g.getAttribute('position'),norm=g.getAttribute('normal'),tangent=new T.Vector3(),u=new T.Vector3(),v=new T.Vector3(),axis=new T.Vector3(),normal=new T.Vector3(),previous=new T.Vector3();
-  for(let i=0;i<N;i++){const a=points[Math.max(0,i-1)],b=points[Math.min(N-1,i+1)];tangent.set(b[0]-a[0],b[1]-a[1],b[2]-a[2]);if(tangent.lengthSq()<1e-12)tangent.set(1,0,0);tangent.normalize();if(i){u.copy(previous).addScaledVector(tangent,-previous.dot(tangent));}if(!i||u.lengthSq()<1e-8){axis.set(Math.abs(tangent.y)<.9?0:1,Math.abs(tangent.y)<.9?1:0,0);u.crossVectors(axis,tangent);}u.normalize();v.crossVectors(tangent,u);previous.copy(u);for(let j=0;j<sides;j++){const th=TAU*j/sides;normal.copy(u).multiplyScalar(Math.cos(th)).addScaledVector(v,Math.sin(th));const k=i*sides+j;pos.setXYZ(k,points[i][0]+r*normal.x,points[i][1]+r*normal.y,points[i][2]+r*normal.z);norm.setXYZ(k,normal.x,normal.y,normal.z);}}
+  for(let i=0;i<N;i++){const a=points[Math.max(0,i-1)],b=points[Math.min(N-1,i+1)];tangent.set(b[0]-a[0],b[1]-a[1],b[2]-a[2]);if(tangent.lengthSq()<1e-12)tangent.set(1,0,0);tangent.normalize();if(i){u.copy(previous).addScaledVector(tangent,-previous.dot(tangent));}if(!i||u.lengthSq()<1e-8){axis.set(Math.abs(tangent.y)<.9?0:1,Math.abs(tangent.y)<.9?1:0,0);u.crossVectors(axis,tangent);}u.normalize();v.crossVectors(tangent,u);previous.copy(u);for(let j=0;j<sides;j++){normal.copy(u).multiplyScalar(ring[j][0]).addScaledVector(v,ring[j][1]);const k=i*sides+j;pos.setXYZ(k,points[i][0]+r*normal.x,points[i][1]+r*normal.y,points[i][2]+r*normal.z);norm.setXYZ(k,normal.x,normal.y,normal.z);}}
   pos.needsUpdate=norm.needsUpdate=true;
   if(g.boundingBox)g.computeBoundingBox();
   g.computeBoundingSphere();
@@ -132,7 +141,7 @@ export function createPrecisionHelpers(dynamic){
   const c=new T.Color(),fallbackColor=new T.Color(opts.color||'#447b62');let colored=false;function update(f){let hasColor=false;for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const q=f(i/nx,j/nz),k=(j*(nx+1)+i)*3;pos[k]=q[0];pos[k+1]=q[1];pos[k+2]=q[2];hasColor=hasColor||q[3]!==undefined&&q[3]!==null;if(q[3]?.isColor)c.copy(q[3]);else c.set(q[3]??'#ffffff');col[k]=c.r;col[k+1]=c.g;col[k+2]=c.b;}if(hasColor!==colored){mat.color.copy(hasColor?new T.Color('#ffffff'):fallbackColor);colored=hasColor;}g.attributes.position.needsUpdate=true;g.attributes.color.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere();}
   update(fn);return{mesh:obj,update};
  };
- return{T,TAU,dynamic,palette:PALETTE,material,mesh,rod,setRod,line,setLine,tube,setTube,surface,sphere:(r,mat,parent=dynamic)=>{const o=mesh(new T.SphereGeometry(r,48,32),mat,parent);o.castShadow=r>.08&&mat.opacity>.9;return o;},clamp,spectrum:nm=>window.PhysicsScene.spectrum(nm)};
+ return{T,TAU,dynamic,palette:PALETTE,material,mesh,rod,setRod,line,setLine,tube,setTube,surface,sphere:(r,mat,parent=dynamic)=>{const o=mesh(solid(spheres,r,()=>new T.SphereGeometry(r,48,32)),mat,parent);o.castShadow=r>.08&&mat.opacity>.9;return o;},clamp,spectrum:nm=>window.PhysicsScene.spectrum(nm)};
 }
 let benchContact;
 function updateBenchContact(root){
@@ -240,8 +249,12 @@ async function verifyBuffer(buffer,info){
  if(globalThis.crypto?.subtle&&info?.sha256){const hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',buffer))].map(x=>x.toString(16).padStart(2,'0')).join('');if(hash!==info.sha256)throw Error('模型版本校验不一致：'+info.title);}
  return buffer;
 }
-function unpackModel(bytes){
- const data=gunzipSync(new Uint8Array(bytes)),view=new DataView(data.buffer,data.byteOffset,data.length);
+async function unpackModel(bytes,signal){
+ const data=typeof DecompressionStream==='function'
+  ?new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
+  :gunzipSync(new Uint8Array(bytes));
+ if(signal.aborted)throw new DOMException('Canceled','AbortError');
+ const view=new DataView(data.buffer,data.byteOffset,data.length);
  const n=view.getUint32(12,true),start=28+n;
  const json=JSON.parse(new TextDecoder().decode(data.subarray(20,20+n)));
  const dst=data.slice();
@@ -267,7 +280,7 @@ async function fetchModel(id,info){
    const response=attempt?await fetch(url.href,{signal:control.signal}):await (warm?.promise||window.PhysicsCompatibility.fetchPacked(url.href,control.signal));
    if(!response?.ok)throw Error('模型文件载入失败：'+id);
    const bytes=await response.arrayBuffer();
-   const buffer=attempt?bytes:unpackModel(bytes);
+   const buffer=attempt?bytes:await unpackModel(bytes,control.signal);
    if(buffer.byteLength<12||new DataView(buffer).getUint32(0,true)!==0x46546c67)throw Error('Invalid model');
    await verifyBuffer(buffer,info);
    if(!attempt&&globalThis.crypto?.subtle&&info.sha256)window.PhysicsCompatibility.keepPacked(url.href,bytes);
@@ -287,6 +300,8 @@ async function loadAsset(id){
   else{if(!info?.url)throw Error('模型资源清单尚未就绪：'+id);buffer=await fetchModel(id,info);}
   if(buffer.byteLength<12||new DataView(buffer).getUint32(0,true)!==0x46546c67)throw Error('模型文件格式无效：'+id);
   if(entry)await verifyBuffer(buffer,info);
+  // Do not spend CPU on a scene left during download or validation.
+  if(!sceneOwned(id))throw new DOMException('Canceled','AbortError');
   const gltf=await new Promise((resolve,reject)=>loader.parse(buffer,'',resolve,reject));
   const finished=new Map();gltf.scene.traverse(o=>{if(!o.isMesh)return;const n=o.name.toLowerCase().replace(/[ -]+/g,'_'),isotropic=/^(projectile|orbit_particle|conductive_electrode|solid_spherical_test_body|charge_marker)/.test(n),satinStage=/^(machined_foundation|perforated_breadboard|sample_platform)/.test(n),original=[].concat(o.material),mats=original.map(m=>{if(m.transmission)return m.clone();const surface=gallerySurface(n),key=m.uuid+':'+surface+(satinStage?':satin-stage':isotropic?':isotropic':':machined');if(!finished.has(key)){const finalMaterial=finishMetal(m.clone(),isotropic||satinStage);if(satinStage){finalMaterial.roughness=Math.max(.55,finalMaterial.roughness);finalMaterial.normalMap=null;finalMaterial.roughnessMap=null;finalMaterial.anisotropy=0;}finished.set(key,galleryMaterial(finalMaterial,surface,{isotropic}));}return finished.get(key);});o.material=Array.isArray(o.material)?mats:mats[0];for(const m of mats){if((m.normalMap||m.roughnessMap)&&!isotropic)o.geometry=finishGeometry(o.geometry);if(m.transmission){o.geometry.computeBoundingBox();const dimensions=o.geometry.boundingBox.getSize(new T.Vector3());m.thickness=Math.max(.001,Math.min(dimensions.x,dimensions.y,dimensions.z));m.attenuationDistance=6;m.attenuationColor=new T.Color('#e1eee8');m.envMapIntensity=.85;m.depthWrite=true;m.clearcoat=0;const thinVessel=/spherical|borosilicate|evacuated|chamber_(front|top|outer)|bored_inner/.test(n);if(thinVessel){m.transmission=1;m.transparent=false;m.opacity=1;m.ior=1.47;m.roughness=.025;m.envMapIntensity=.68;m.thickness=n.includes('vacuum_beam_bulb')?.008:n.includes('borosilicate')?.020:n.includes('evacuated')?.025:.018;}if(['photoelectric-effect','magnetic-orbit'].includes(id)){m.color.set('#f9fbfa');m.attenuationColor.set('#f2f4f2');m.attenuationDistance=18;m.envMapIntensity=.22;m.roughness=.008;if('specularIntensity'in m)m.specularIntensity=.40;}if(n.includes('pressure_riser'))m.thickness=.006;else if(n.includes('glass_pressure_tube'))m.thickness=.011;else if(n.includes('dielectric')){m.thickness=.34;m.ior=1.49;}else if(n.includes('end_window'))m.thickness=.014;if(id==='magnetic-orbit'&&n.startsWith('spherical_vacuum_beam_bulb')){m.transmission=0;m.transparent=true;m.opacity=.085;m.depthWrite=false;m.roughness=.045;m.metalness=0;m.userData.galleryThinVessel=true;m.color.set('#f5fafb');m.opacity=.045;m.envMapIntensity=.95;m.clearcoat=.65;m.clearcoatRoughness=.07;}if(id==='photoelectric-effect'&&/evacuated|photocell_chamber|borosilicate/.test(n)){m.transmission=0;m.transparent=true;m.opacity=.055;m.depthWrite=false;m.roughness=.07;m.metalness=0;m.userData.galleryThinVessel=true;m.color.set('#eff5f4');m.envMapIntensity=.85;m.clearcoat=.65;m.clearcoatRoughness=.07;}if(id==='photoelectric-effect'&&n.startsWith('sealed_phototube_end_window'))m.userData.galleryThinVessel=true;if(Number.isFinite(o.userData.metrologyOpticalThickness))m.thickness=Math.max(.0001,o.userData.metrologyOpticalThickness);if(/polycarbonate/i.test(m.name))m.ior=1.586;}}
    o.castShadow=!mats.some(m=>m.transmission||m.opacity<.65);o.receiveShadow=o.castShadow;
@@ -297,7 +312,7 @@ function trimAssetCache(){while(cache.size>6){const key=[...cache.keys()].find(k
 function clear(){
  museumExhibit?.dispose(!MUSEUM_IDS.has(modelId));museumExhibit=null;
  inspectElectrons(false);
- if(asset)scene.remove(asset);if(dynamic){scene.remove(dynamic);const geometries=new Set(),mats=new Set();dynamic.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)for(const m of Array.isArray(o.material)?o.material:[o.material])mats.add(m);});geometries.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());}
+ if(asset)scene.remove(asset);if(dynamic){scene.remove(dynamic);const geometries=new Set(),mats=new Set();dynamic.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry)geometries.add(o.geometry);if(o.material)for(const m of Array.isArray(o.material)?o.material:[o.material])mats.add(m);});geometries.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());}
  // Source GLB geometry stays cached; per-run cloned materials are disposable.
  if(asset){const mats=new Set();asset.traverse(o=>{if(o.material)for(const m of Array.isArray(o.material)?o.material:[o.material])mats.add(m);});mats.forEach(m=>m.dispose());}
  asset=null;dynamic=null;animation=null;labelElements=[];labelLayer?.remove();labelSvg?.remove();
@@ -445,11 +460,15 @@ function makeLabels(){
   el.onclick=()=>inspectPart(i);
   labelLayer.append(el);const line=document.createElementNS('http://www.w3.org/2000/svg','path');const tip=document.createElementNS('http://www.w3.org/2000/svg','circle');tip.setAttribute('r','2.4');labelSvg.append(line,tip);return{node,el,line,tip,index:i,binding:target?{node:target,offset:spec.local}:null};}).filter(Boolean);
 }
+function attr(el,name,value){
+ const str=String(value);
+ if(el.getAttribute(name)!==str)el.setAttribute(name,str);
+}
 function positionLabels(){
- if(!labelLayer)return;labelLayer.hidden=labelSvg.hidden=!showLabels; if(!showLabels)return;
+ if(!labelLayer)return;if(labelLayer.hidden===showLabels)labelLayer.hidden=!showLabels;if(labelSvg.hidden!==!showLabels)labelSvg.hidden=!showLabels; if(!showLabels)return;
  const width=host.clientWidth,height=host.clientHeight;
  host.classList.toggle('compact-callouts',width<=480);
- labelSvg.setAttribute('viewBox',`0 0 ${width} ${height}`);
+ attr(labelSvg,'viewBox',`0 0 ${width} ${height}`);
  const columns=[[],[]];
  for(const label of labelElements){
   const live=asset?.userData.precisionAnnotations?.[label.index];
@@ -459,13 +478,13 @@ function positionLabels(){
   const x=(anchor.x*.5+.5)*width,y=(.5-anchor.y*.5)*height;
   const visible=Math.abs(anchor.z)<1 && x>4 && x<width-4 && y>8 && y<height-12 &&
    !(viewMode==='detail' && modelId==='projectile' && label.index!==0) && !(viewMode==='electron' && modelId==='photoelectric-effect' && label.index===1);
-  label.el.hidden=!visible;
+  if(label.el.hidden===visible)label.el.hidden=!visible;
   label.line.style.display=label.tip.style.display=visible?'':'none';
   if(!visible)continue;
   const caption=label.el.lastElementChild;
-  if(live?.text){const text=window.PhysicsLocale?.t(live.text)||live.text;caption.dataset.i18nKey=live.text;label.el.dataset.i18nAria=live.text;if(caption.textContent!==text)caption.textContent=text;label.el.setAttribute('aria-label',text);}
-  label.el.tabIndex=0;const canonical='近看 · '+(live?.text||window.PrecisionManifest?.[modelId]?.labels?.[label.index]?.text||caption.textContent);label.el.dataset.i18nTitle=canonical;label.el.title=window.PhysicsLocale?.t(canonical)||canonical;
-  label.el.removeAttribute('aria-expanded');label.el.setAttribute('aria-controls','precision-part-inspector');
+  if(live?.text){const text=window.PhysicsLocale?.t(live.text)||live.text;attr(caption,'data-i18n-key',live.text);attr(label.el,'data-i18n-aria',live.text);if(caption.textContent!==text)caption.textContent=text;attr(label.el,'aria-label',text);}
+  if(label.el.tabIndex!==0)label.el.tabIndex=0;const canonical='近看 · '+(live?.text||window.PrecisionManifest?.[modelId]?.labels?.[label.index]?.text||caption.textContent);attr(label.el,'data-i18n-title',canonical);attr(label.el,'title',window.PhysicsLocale?.t(canonical)||canonical);
+  label.el.removeAttribute('aria-expanded');attr(label.el,'aria-controls','precision-part-inspector');
   columns[Number(x>=width/2)].push({label,x,y,w:label.el.offsetWidth,h:label.el.offsetHeight});
  }
  for(const [side,entries] of columns.entries()){
@@ -484,8 +503,8 @@ function positionLabels(){
    const left=side?width-w-10:10, start=side?left:left+w, mid=top+h/2;
    label.el.style.transform=`translate(${left}px,${top}px)`;
    const elbow=x+Math.sign(start-x)*Math.min(Math.abs(x-start)*.45,Math.abs(y-mid),22);
-   label.line.setAttribute('d',`M ${start} ${mid} H ${elbow} L ${x} ${y}`);
-   label.tip.setAttribute('cx',x);label.tip.setAttribute('cy',y);
+   attr(label.line,'d',`M ${start} ${mid} H ${elbow} L ${x} ${y}`);
+   attr(label.tip,'cx',x);attr(label.tip,'cy',y);
   }
  }
 
@@ -510,11 +529,14 @@ async function build(m,p,t,preserve){
     museumExhibit=createMuseumExhibit(A,asset,displayModel,host,{section:preserve?prior?.museumSection:undefined,onView:()=>{setCamera(false);dirty=true;}});
     const baseUpdate=animation.update.bind(animation);
     const instrumentReading=displayModel.compute(p,0);
-    animation.update=(params,time)=>{baseUpdate(params,time);museumExhibit?.update(params,instrumentReading);};
+    animation.update=(params,time)=>{
+     baseUpdate(params,time);
+     museumExhibit?.update(params,instrumentReading);
+    };
    }else destroyMuseumInterface(host);
    animation.update(p,t);if(renderer.capabilities.isWebGL2===false)scene.traverse(o=>{for(const m of o.material?[].concat(o.material):[])adaptMaterialForContext(m);});asset.updateMatrixWorld(true);dynamic.updateMatrixWorld(true);setCamera(preserve,prior);makeLabels();ready=true;lastTime=NaN;dirty=true;reflectLoadedExhibit(m);setStatus('拖动旋转 · 滚轮缩放 · 精细装配');
   host.dataset.ready='false';
- }catch(e){if(token!==request||!sceneOwned(m.id))return;errorLog.push({id:m.id,message:e.message});console.error('Precision model error',m.id,e);setStatus('模型载入失败：'+e.message);host.dataset.error=e.message;loadState('error');ready=false;}
+ }catch(e){if(token!==request)return;if(!sceneOwned(m.id)||e.name==='AbortError'){signature='';return;}errorLog.push({id:m.id,message:e.message});console.error('Precision model error',m.id,e);setStatus('模型载入失败：'+e.message);host.dataset.error=e.message;loadState('error');ready=false;}
 }
 function applyPose(p,t){
  if(!animation.timeInvariant||!Number.isFinite(lastTime)){
@@ -593,9 +615,9 @@ function render(m,p,t){
    renderer.shadowMap.autoUpdate=!(moving&&modelId==='magnetic-orbit'&&Number.isFinite(lastTime)&&host.dataset.ready==='true');
    if(renderer.shadowMap.autoUpdate)renderer.shadowMap.needsUpdate=true;
    composer.render();positionLabels();
-   host.dataset.cameraPose=JSON.stringify({position:camera.position.toArray(),target:controls.target.toArray()});
+   attr(host,'data-camera-pose',JSON.stringify({position:camera.position.toArray(),target:controls.target.toArray()}));
    if(ready){
-    host.dataset.frameTime=String(lastTime);host.dataset.paramHash=paramHash(p);
+    host.dataset.frameTime=String(lastTime);attr(host,'data-param-hash',paramHash(p));
     if(host.dataset.ready!=='true'){host.dataset.ready='true';host.dataset.contextState='ready';host.dataset.graphicsAPI=renderer.capabilities.isWebGL2===false?'webgl1':'webgl2';host.dataset.runtimeId=RUNTIME_ID;loadState('ready');}
     setStatus(dynamic?.userData.mechanismStatus||(host.clientWidth<=480?'拖动旋转 · 点编号看标注':'拖动旋转 · 滚轮缩放'));
    }
@@ -609,7 +631,7 @@ function refreshPartPanel(){
  if(!host)return;
  if(!partPanel){partPanel=document.createElement('div');partPanel.className='precision-part-inspector';partPanel.innerHTML='<div><strong></strong><small hidden></small></div><button type="button">返回概览</button>';partPanel.id='precision-part-inspector';partPanel.setAttribute('role','region');partPanel.setAttribute('aria-label','局部近看');partPanel.querySelector('button').onclick=()=>{const index=partSelection?.index;reset();labelElements.find(l=>l.index===index)?.el.focus({preventScroll:true});};}
  if(partPanel.parentElement!==host)host.append(partPanel);
- const info=viewMode==='part'?partInfo():null;partPanel.hidden=!info;document.body.classList.toggle('part-inspection',!!info);
+ const info=viewMode==='part'?partInfo():null;if(partPanel.hidden!==!info)partPanel.hidden=!info;document.body.classList.toggle('part-inspection',!!info);
  if(info){const canonical='近看 · '+info.title;partPanel.querySelector('strong').dataset.i18nKey=canonical;const text=window.PhysicsLocale?.t(canonical)||canonical;if(partPanel.querySelector('strong').textContent!==text)partPanel.querySelector('strong').textContent=text;const note=partPanel.querySelector('small');note.hidden=!info.note;note.dataset.i18nKey=info.note;const textNote=window.PhysicsLocale?.t(info.note)||info.note;if(note.textContent!==textNote)note.textContent=textNote;}
 }
 function inspectPart(index){
@@ -644,6 +666,10 @@ function photograph(){
  }
  return scientificCapture(photo,host);
 }
-const publicAPI={hasAsset:id=>cache.has(id),cancelPendingAssets:cancelPending,get runtimeId(){return RUNTIME_ID},get contextState(){return contextLost?'lost':ready?'ready':'loading'},retry(){if(contextLost)renderer?.forceContextRestore();else{available=true;signature='';dirty=true;}},refreshLanguage(){signature='';dirty=true;},render,reset,detail,photograph,toggleLabels:labels,capture:()=>{syncDisplayedFrame();return scientificCapture(renderer.domElement,host).toDataURL('image/png')},preview:()=>{syncDisplayedFrame();return scientificCapture(renderer.domElement,host).toDataURL('image/jpeg',.84)},get available(){return available},get ready(){return ready},get mechanismCount(){return Object.keys(window.PrecisionManifest||{}).length},get active(){return modelId},get errors(){return errorLog},get lightingState(){return{mode:scene?.environment===studioCardsEnvironment?.texture?'gallery-cards':'studio-hdr',intensity:scene?.environmentIntensity,ready:studioEnvironment!=='loading'};},get surfaceStats(){const finishes={},repaired=[];asset?.traverse(o=>{if(!o.isMesh)return;for(const m of[].concat(o.material)){const kind=m.userData.manufacturedFinish||m.name;finishes[kind]=(finishes[kind]||0)+1;}if(o.geometry.userData.repairedUVFaces)repaired.push({name:o.name,faces:o.geometry.userData.repairedUVFaces});});return{finishes,repaired};},get frameStats(){return{renders:renderer?.info.render.frame,geometries:renderer?.info.memory.geometries,textures:renderer?.info.memory.textures,triangles:renderer?.info.render.triangles,drawCalls:renderer?.info.render.calls}},get inspectionTarget(){const i=partInfo();return i?{title:i.title,nodes:i.nodes,unresolved:i.unresolved,auxiliary:i.auxiliary,center:i.center.toArray(),radius:i.radius,note:i.note}:null;},inspectPart,get partInspection(){return partSelection?{...partSelection}:null},get cameraState(){return{position:camera?.position.toArray(),target:controls?.target.toArray()}},get sceneTypes(){return Object.fromEntries(Object.entries(window.PrecisionManifest||{}).map(([id,v])=>[id,v.title]));},setView(mode){if(mode==='2d'&&museumExhibit)reset();const el=document.querySelector('#sculpture-host'),canvas=document.querySelector('#scene');if(el)el.hidden=mode==='2d';if(canvas)canvas.style.visibility=mode==='2d'?'visible':'hidden';}};
+const publicAPI={hasAsset:id=>cache.has(id),cancelPendingAssets:cancelPending,get runtimeId(){return RUNTIME_ID},get contextState(){return contextLost?'lost':ready?'ready':'loading'},retry(){if(contextLost)renderer?.forceContextRestore();else{available=true;signature='';dirty=true;}},refreshLanguage(){
+ // Only these instruments bake language into canvas textures during assembly.
+ if(['matter-wave-uncertainty','infinite-well','quantum-tunneling','lorentz-spacetime','relativistic-energy','radioactive-decay','nuclear-binding'].includes(modelId))signature='';
+ lastTime=NaN;dirty=true;
+},render,reset,detail,photograph,toggleLabels:labels,capture:()=>{syncDisplayedFrame();return scientificCapture(renderer.domElement,host).toDataURL('image/png')},preview:()=>{syncDisplayedFrame();return scientificCapture(renderer.domElement,host).toDataURL('image/jpeg',.84)},get available(){return available},get ready(){return ready},get mechanismCount(){return Object.keys(window.PrecisionManifest||{}).length},get active(){return modelId},get errors(){return errorLog},get lightingState(){return{mode:scene?.environment===studioCardsEnvironment?.texture?'gallery-cards':'studio-hdr',intensity:scene?.environmentIntensity,ready:studioEnvironment!=='loading'};},get surfaceStats(){const finishes={},repaired=[];asset?.traverse(o=>{if(!o.isMesh)return;for(const m of[].concat(o.material)){const kind=m.userData.manufacturedFinish||m.name;finishes[kind]=(finishes[kind]||0)+1;}if(o.geometry.userData.repairedUVFaces)repaired.push({name:o.name,faces:o.geometry.userData.repairedUVFaces});});return{finishes,repaired};},get frameStats(){return{renders:renderer?.info.render.frame,geometries:renderer?.info.memory.geometries,textures:renderer?.info.memory.textures,triangles:renderer?.info.render.triangles,drawCalls:renderer?.info.render.calls}},get inspectionTarget(){const i=partInfo();return i?{title:i.title,nodes:i.nodes,unresolved:i.unresolved,auxiliary:i.auxiliary,center:i.center.toArray(),radius:i.radius,note:i.note}:null;},inspectPart,get partInspection(){return partSelection?{...partSelection}:null},get cameraState(){return{position:camera?.position.toArray(),target:controls?.target.toArray()}},get sceneTypes(){return Object.fromEntries(Object.entries(window.PrecisionManifest||{}).map(([id,v])=>[id,v.title]));},setView(mode){if(mode==='2d'&&museumExhibit)reset();const el=document.querySelector('#sculpture-host'),canvas=document.querySelector('#scene');if(el)el.hidden=mode==='2d';if(canvas)canvas.style.visibility=mode==='2d'?'visible':'hidden';}};
 export {T,GLTFLoader,createUpperAnimations,createWaveThermalAnimations,createModernAnimations};
 (window.PhysicsRendererEngines||(window.PhysicsRendererEngines={}))[RUNTIME_ID]=publicAPI;

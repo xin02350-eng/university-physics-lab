@@ -276,18 +276,18 @@ fieldGroup.visible=section&&magnetic&&mode!=='detail';marker.visible=false;},
    const text=Number.isFinite(reading)?Number(reading.toPrecision(4)).toString():'—';
    if(text!==lastReading){ui.story.querySelector('[data-museum-reading]').textContent=text;lastReading=text;}
    for(const input of ui.story.querySelectorAll('[data-museum-param]')){
-    const key=input.dataset.museumParam;if(document.activeElement!==input)input.value=params[key];
+    const key=input.dataset.museumParam;if(document.activeElement!==input&&Number(input.value)!==params[key])input.value=params[key];
     const value=ui.story.querySelector('[data-value="'+key+'"]');
     const display=params[key]+(key==='field'?' mT':key==='speed'?' ×10⁶ m/s':key==='wavelength'?' nm':' mW/cm²');if(value.textContent!==display)value.textContent=display;
    }
-   for(const button of ui.story.querySelectorAll('[data-museum-field]'))button.setAttribute('aria-pressed',String(Number(button.dataset.museumField)===params.field));
-   for(const button of ui.story.querySelectorAll('[data-museum-intensity]'))button.setAttribute('aria-pressed',String(Number(button.dataset.museumIntensity)===params.intensity));
+   for(const button of ui.story.querySelectorAll('[data-museum-field]')){const pressed=String(Number(button.dataset.museumField)===params.field);if(button.getAttribute('aria-pressed')!==pressed)button.setAttribute('aria-pressed',pressed);}
+   for(const button of ui.story.querySelectorAll('[data-museum-intensity]')){const pressed=String(Number(button.dataset.museumIntensity)===params.intensity);if(button.getAttribute('aria-pressed')!==pressed)button.setAttribute('aria-pressed',pressed);}
    const rawRadius=(.46+.19*(params.speed-.2)/4.8)*(10/params.field);
    const resultText=magnetic&&cameraMode==='detail'?'非相对论近似 · E ∝ v²':magnetic?(rawRadius<.23||rawRadius>.65?'轨道已自动缩放，请以当前半径读数为准。':'均匀磁场 · 入射方向与磁场垂直'):params.intensity===0?'光源已关闭。':reading===0?'光子能量低于逸出阈值':'单光子过程 · 理想饱和收集条件';
-   const explanation=ui.story.querySelector('[data-museum-result]');explanation.dataset.i18nKey=resultText;const translated=window.PhysicsLocale?.t(resultText)||resultText;if(explanation.textContent!==translated)explanation.textContent=translated;
+   const explanation=ui.story.querySelector('[data-museum-result]');if(explanation.dataset.i18nKey!==resultText)explanation.dataset.i18nKey=resultText;const translated=window.PhysicsLocale?.t(resultText)||resultText;if(explanation.textContent!==translated)explanation.textContent=translated;
    if(magnetic){
     const raw=(.46+.19*(params.speed-.2)/4.8)*(10/params.field);
-    const scale=ui.story.querySelector('.museum-scale'),text=raw<.23||raw>.65?'轨道已自动缩放以适应观察窗，读数为理论计算值。':'同种粒子、同速率的磁场对比使用共同尺度；跨粒子种类单独缩放，物理半径见读数。';scale.dataset.i18nKey=text;const translated=window.PhysicsLocale?.t(text)||text;if(scale.textContent!==translated)scale.textContent=translated;
+    const scale=ui.story.querySelector('.museum-scale'),text=raw<.23||raw>.65?'轨道已自动缩放以适应观察窗，读数为理论计算值。':'同种粒子、同速率的磁场对比使用共同尺度；跨粒子种类单独缩放，物理半径见读数。';if(scale.dataset.i18nKey!==text)scale.dataset.i18nKey=text;const translated=window.PhysicsLocale?.t(text)||text;if(scale.textContent!==translated)scale.textContent=translated;
    }
   },
   dispose(removeInterface=false){document.removeEventListener('physics-studio:result',onResult);restore();markerTexture.dispose();if(removeInterface)destroyMuseumInterface(host);}
