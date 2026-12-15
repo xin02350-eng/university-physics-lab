@@ -11,7 +11,12 @@ async function bundle(threeRoot,id,file){
  const outputs=await Promise.all([bundle(modern,'187','sculpture.js'),bundle(legacy,'162','sculpture-legacy.js')]);
  const files=require('./entry-files.json');
  const read=f=>fs.readFileSync(path.join(root,f),'utf8');
- const source=['compatibility.js',...files.js].map(read).join('\n;\n').replace('/*stream-files*/{}',read('stream-files.json'));
+ const source=files.js.filter(f=>f!=='graphics-runtime.js').map(read).join('\n;\n');
+ const registry=JSON.parse(read('precision-assets.js').match(/PrecisionManifest=(.+?);[\r\n]/)[1]);
+ const paths=Object.fromEntries(Object.entries(registry).map(([id,v])=>[id,v.url]));
+ const earlySource=read('compatibility.js')+'\n;'+read('graphics-runtime.js')
+  .replace('/*stream-files*/{}',read('stream-files.json')).replace('/*asset-urls*/{}',JSON.stringify(paths));
+ const early=(await esbuild.transform(earlySource,{charset:'utf8',minify:true,target:'es2020'})).code;
  const js=(await esbuild.transform(source,{charset:'utf8',minifyWhitespace:true,minifyIdentifiers:true,target:'es2020',legalComments:'inline'})).code;
  const catalogue=(await esbuild.transform(files.catalogue.map(read).join('\n;\n'),{charset:'utf8',minifyWhitespace:true,minifyIdentifiers:true,target:'es2020',legalComments:'inline'})).code;
  new (require('node:vm').Script)(catalogue);
@@ -26,11 +31,12 @@ async function bundle(threeRoot,id,file){
  for(const name of ['index.html','48-model-review.html','experiment-examples.html']){
   const file=path.join(root,name);
   const html=read(name)
+   .replace(/<!--entry-loader-->[\s\S]*?<!--end-loader-->/,()=>'<!--entry-loader--><script>'+early+'</script><!--end-loader-->')
    .replace(/<!--start-view-->[\s\S]*?<!--end-view-->/,()=>'<!--start-view-->'+require('./build-start.cjs')(read)+'<!--end-view-->')
-   .replace(/((?:src|href)=")([\w./-]+\.(?:js|css))(?:\?[^"]*)?("[^>]*>)/g,(_,a,f,b)=>a+f+'?v='+digest(fs.readFileSync(path.join(root,f)))+b)
-   .replace(/window\.PhysicsGraphicsRevision="[^"]*"/,'window.PhysicsGraphicsRevision="49-'+revision+'"');
+   .replace(/(<(?:script|link)\b[^>]*?\s(?:src|href)=")([\w./-]+\.(?:js|css))(?:\?[^"]*)?("[^>]*>)/g,(_,a,f,b)=>a+f+'?v='+digest(fs.readFileSync(path.join(root,f)))+b)
+   .replace(/window\.PhysicsGraphicsRevision="[^"]*"/,'window.PhysicsGraphicsRevision="50-'+revision+'"');
   fs.writeFileSync(file,html);
  }
- require('./build-offline.cjs')('49-'+revision);
+ require('./build-offline.cjs')('50-'+revision);
  console.log('COMPATIBILITY_BUILD',JSON.stringify({revision,files:outputs.map(o=>({file:o.file,bytes:o.data.length}))}));
 })().catch(e=>{console.error(e.message);process.exitCode=1});

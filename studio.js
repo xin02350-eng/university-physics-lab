@@ -520,6 +520,6 @@
    if(state.page!=='model'||state.model?.id!==hash[1]||state.preset!==preset)openModel(hash[1],preset,null,false);}else if(['library','projects','home'].includes(hash[0])){const filter=['upper','lower'].includes(hash[1])?hash[1]:Number(hash[1])>=1&&Number(hash[1])<=16?Number(hash[1]):'all';if(state.page===hash[0]&&state.filter===filter&&document.body.dataset.page===hash[0]&&$('#app').firstElementChild)return;state.page=hash[0];state.filter=filter;render();}else{state.page='home';render();}}
  for(let i=1;i<=16;i++){const b=document.createElement('button');b.dataset.chapter=i;b.innerHTML=`<span class="chapter-num">${String(i).padStart(2,'0')}</span>${esc(chapters[i])}`;$(i<=8?'#upper-nav':'#lower-nav').append(b);}$('#nav-count').textContent=models.length;hydrateIcons();
  window.PhysicsStudio={models,state,openModel,go,sanitize,refreshResult,renderAnalysis,runScan,runFit,render,fmt,refreshLanguage(){drawChart();if(state.sceneView==='2d')drawModel($('#scene'),state.model,state.params,state.time);}};
- window.finishFirstView?.();
+ window.PhysicsCompatibility?.finishEntry?.();window.finishFirstView?.();
  if(!models.length){$('#app').innerHTML='<div class="loading-note">模型组件尚未加载。请完整解压软件文件夹后打开 index.html。</div>';}else route();if(new URLSearchParams(location.search).get('exhibit')==='1'&&['magnetic-orbit','photoelectric-effect'].includes(state.model?.id)&&!state.presentation)$('#presentation')?.click();requestAnimationFrame(animate);
 })();

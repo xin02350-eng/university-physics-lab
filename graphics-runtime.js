@@ -7,6 +7,24 @@ const pendingScripts=new Set();
 function current(){return window.PhysicsStudio?.state;}
 function isCurrent(){const s=current();return s?.page==='model'&&s.model?.id===latest?.[0]?.id;}
 let warm;
+let initialUrls=/*asset-urls*/{};
+function beginSelection(){
+ if(window.PhysicsStudio||document.hidden||!initialUrls)return;
+ const id=location.hash.match(/^#model\/([a-z0-9-]+)(?:\/preset\/[0-2])?$/)?.[1];
+ if(!id||!Object.prototype.hasOwnProperty.call(initialUrls,id)){cancelWarm();return}
+ if(profile.mode==='pending')profile.classify();
+ if(profile.mode==='2d'){failed=true;return;}
+ if(!programHint){
+  programHint=document.createElement('link');programHint.rel='preload';programHint.as='script';
+  programHint.href=(profile.mode==='187'?'sculpture.js':'sculpture-legacy.js')+'?v='+window.PhysicsGraphicsRevision;
+  document.head.append(programHint);
+ }
+ warmModel(id,true);
+}
+profile.finishEntry=()=>{
+ initialUrls=null;
+ window.removeEventListener('hashchange',beginSelection);
+};
 // Exact, content-addressed compressed files only. Storage denial is harmless.
 const storeName='physics-models-p1';
 // Reuse verified v41-v47 downloads without re-fetching during the upgrade.
@@ -61,7 +79,7 @@ function cancelWarm(){
  clearTimeout(warm.timer);warm.control.abort();warm=null;
 }
 function warmModel(id=current()?.model?.id,intent=false){
- const info=window.PrecisionManifest?.[id];
+ const info=window.PrecisionManifest?.[id]||(initialUrls?.[id]?{url:initialUrls[id]}:null);
  if(!info||window.PrecisionAssets?.[id]||document.hidden||(!intent&&current().sceneView!=='3d'))return;
  if(warm?.id===id&&!warm.control.signal.aborted)return;
  cancelWarm();
@@ -166,7 +184,7 @@ document.addEventListener('visibilitychange',release);
 profile.adjusting=()=>waiting;
 function ensure(){
  if(engine||loading||failed)return;
- chosen=profile.classify();if(chosen==='2d'){fail();return;}
+ chosen=warm?.id===current()?.model?.id&&['187','162'].includes(profile.mode)?profile.mode:profile.classify();if(chosen==='2d'){fail();return;}
  if(engines[chosen]){engine=engines[chosen];return;}
  // A delayed or partially executed script must never run for a second time.
  if(pendingScripts.has(chosen)||window.PhysicsRendererExecution?.[chosen]){fail();return;}
@@ -191,9 +209,11 @@ const bridge={
 };
 for(const name of ['reset','detail','photograph','toggleLabels','refreshLanguage','inspectPart','retry','cancelPendingAssets'])bridge[name]=(...args)=>engine?.[name]?.(...args);
 window.PhysicsSculpture=bridge;
+window.addEventListener('hashchange',beginSelection);
+beginSelection();
 document.addEventListener('physics-studio:graphics',event=>{if(event.detail.runtimeId!==bridge.runtimeId)return;if(event.detail.state==='lost'){preview(false);notice('lost');}});
 document.addEventListener('physics-studio:language',()=>{if(noticeState)notice(noticeState,true);});
-function suspend(){stopIntent();if(document.hidden||current()?.page!=='model'||current()?.model?.id!==warm?.id)cancelWarm();if(!current()||current().page!=='model'||document.hidden)engine?.cancelPendingAssets?.(null);}
+function suspend(){stopIntent();if(!current()&&!document.hidden&&initialUrls)return;if(document.hidden||current()?.page!=='model'||current()?.model?.id!==warm?.id)cancelWarm();if(!current()||current().page!=='model'||document.hidden)engine?.cancelPendingAssets?.(null);}
 window.addEventListener('hashchange',()=>setTimeout(suspend,0));document.addEventListener('visibilitychange',suspend);window.addEventListener('pagehide',suspend);
 window.addEventListener('pageshow',event=>{if(event.persisted&&engine){engine.refreshLanguage();}});
 })();

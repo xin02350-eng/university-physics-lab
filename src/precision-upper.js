@@ -5,6 +5,25 @@
 import {Brush,Evaluator,SUBTRACTION} from 'three-bvh-csg';
 import {MeshBVH} from 'three-mesh-bvh';
 import {carrierVisual} from './electron-visuals.js';
+// A reused GLB mesh may appear under several transforms. Only reuse a world
+// space tree when both the exact transform and the source buffers still match.
+const contactTrees=new WeakMap();
+function contactTree(T,mesh){
+ const source=mesh.geometry,position=source.attributes.position,index=source.index;
+ const list=contactTrees.get(source)||[];
+ const hit=list.find(c=>c.position===position&&c.version===position.version&&
+   c.index===index&&c.indexVersion===index?.version&&c.matrix.equals(mesh.matrixWorld));
+ if(hit)return hit.tree;
+ const geometry=new T.BufferGeometry();
+ geometry.setAttribute('position',position.clone());
+ if(index)geometry.setIndex(index.clone());
+ geometry.applyMatrix4(mesh.matrixWorld);
+ const tree=new MeshBVH(geometry,{indirect:true});
+ list.unshift({position,version:position.version,index,indexVersion:index?.version,matrix:mesh.matrixWorld.clone(),tree});
+ if(list.length>3)list.pop();
+ contactTrees.set(source,list);
+ return tree;
+}
 export function createUpperAnimations(A) {
   const {T,dynamic,clamp,TAU}=A;
   const G=9.81,K=8.9875517923e9,MU0=4e-7*Math.PI;
@@ -18,12 +37,12 @@ export function createUpperAnimations(A) {
   function firstSphereContact(root,ball,at,flight,radius,speedBound,extraRoots=[]){
     const started=globalThis.performance?.now()??Date.now(),epsilon=2e-6,swept=new T.Box3();for(let i=0;i<=160;i++)swept.expandByPoint(new T.Vector3(...at(flight*i/160)));swept.expandByScalar(radius+.001);root.updateMatrixWorld(true);const colliders=[];let queries=0;
     const insideRoot=(o,parent)=>{for(let p=o;p;p=p.parent)if(p===parent)return true;return false;},receiver=root.getObjectByName('realistic-impact-receiver');
-    try{const visited=new Set();for(const assembly of[root,...extraRoots]){assembly.updateMatrixWorld(true);assembly.traverse(mesh=>{if(visited.has(mesh)||!mesh.isMesh||!mesh.geometry?.attributes.position||insideRoot(mesh,ball))return;visited.add(mesh);for(let p=mesh;p;p=p.parent)if(!p.visible)return;const bounds=new T.Box3().setFromObject(mesh);if(!bounds.intersectsBox(swept))return;const geometry=new T.BufferGeometry();geometry.setAttribute('position',mesh.geometry.attributes.position.clone());if(mesh.geometry.index)geometry.setIndex(mesh.geometry.index.clone());geometry.applyMatrix4(mesh.matrixWorld);const tree=new MeshBVH(geometry,{indirect:true});colliders.push({geometry,tree,bounds,name:mesh.name,receiver:!!receiver&&insideRoot(mesh,receiver)});});}
-      const distance=t=>{const center=new T.Vector3(...at(t));let best=Infinity,hit=null;for(const collider of colliders){if(collider.bounds.distanceToPoint(center)>best)continue;queries++;const result=collider.tree.closestPointToPoint(center,{},0,best);if(result&&result.distance<best){best=result.distance;hit={name:collider.name,receiver:collider.receiver,point:result.point.toArray(),triangle:result.faceIndex};}}return{gap:best-radius,hit,center};};
+    const visited=new Set();for(const assembly of[root,...extraRoots]){assembly.updateMatrixWorld(true);assembly.traverse(mesh=>{if(visited.has(mesh)||!mesh.isMesh||!mesh.geometry?.attributes.position||insideRoot(mesh,ball))return;visited.add(mesh);for(let p=mesh;p;p=p.parent)if(!p.visible)return;const bounds=new T.Box3().setFromObject(mesh);if(!bounds.intersectsBox(swept))return;colliders.push({mesh,tree:null,bounds,name:mesh.name,receiver:!!receiver&&insideRoot(mesh,receiver)});});}
+      const distance=t=>{const center=new T.Vector3(...at(t));let best=Infinity,hit=null;for(const collider of colliders){if(collider.bounds.distanceToPoint(center)>best)continue;queries++;if(!collider.tree)collider.tree=contactTree(T,collider.mesh);const result=collider.tree.closestPointToPoint(center,{},0,best);if(result&&result.distance<best){best=result.distance;hit={name:collider.name,receiver:collider.receiver,point:result.point.toArray(),triangle:result.faceIndex};}}return{gap:best-radius,hit,center};};
       let time=0,previous=0,steps=0;for(;steps<8192;steps++){const sample=distance(time);if(sample.gap<=epsilon){if(sample.gap<0&&time>previous){let lo=previous,hi=time;for(let j=0;j<32;j++){const mid=(lo+hi)/2;if(distance(mid).gap>epsilon)lo=mid;else hi=mid;}time=lo;}const contact=distance(time);if(time===0&&contact.gap< -epsilon)throw Error('Sphere emission overlaps '+contact.hit?.name);return{time,position:at(time),obstacle:contact.hit?.name,receiver:!!contact.hit?.receiver,point:contact.hit?.point,triangle:contact.hit?.triangle,clearance:contact.gap,steps:steps+1,queries,candidateMeshes:colliders.length,rebuildMilliseconds:(globalThis.performance?.now()??Date.now())-started};}
         if(time>=flight||!Number.isFinite(sample.gap))return{time:flight,position:at(flight),receiver:true,steps:steps+1,queries,candidateMeshes:colliders.length,rebuildMilliseconds:(globalThis.performance?.now()??Date.now())-started};previous=time;const next=Math.min(flight,time+.9*sample.gap/Math.max(speedBound,1e-9));if(next===time)throw Error('Continuous sphere clearance search stalled');time=next;}
       throw Error('Sphere first-contact search exceeded its convergence budget');
-    }finally{for(const collider of colliders)collider.geometry.dispose();}
+
   }
   const state=(id,m,p,t)=>{const f=globalThis.PhysicsViewData?.[id];if(!f)throw new Error(`Missing PhysicsViewData[${id}]`);return f(p,t,m);};
   const line=(pts,c='green',r=.012)=>A.line(pts,colors[c]||c,r);

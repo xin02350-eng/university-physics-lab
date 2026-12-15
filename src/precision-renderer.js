@@ -700,6 +700,7 @@ function prepareFrameView(){
 // retain their full display dimensions throughout the interaction.
 let shadowKey='',keyShadow,fullShadowSize,headroom=0;
 let qualityStep=0,previousPaint=0,elapsed=0,samples=0,dragging=false,appliedRatio=0;
+let cameraBusy=false;
 function resetBudget(){
  qualityStep=0;previousPaint=0;elapsed=0;samples=0;headroom=0;
 }
@@ -726,7 +727,8 @@ function configurePasses(active){
   renderer.shadowMap.needsUpdate=true;
  }
  const native=renderer.getPixelRatio();
- const ratio=active&&qualityStep?Math.min(native,qualityStep===1?Math.max(.9,native*.78):Math.max(.75,native*.60)):native;
+ const step=active&&cameraBusy&&canvasWidth*canvasHeight*native*native>950000?Math.max(qualityStep,1):qualityStep;
+ const ratio=active&&step?Math.min(native,step===1?Math.max(.9,native*.78):Math.max(.75,native*.60)):native;
  if(appliedRatio===ratio)return;
  composer.setPixelRatio(ratio);
  if(compatibilityAA)compatibilityAA.uniforms.resolution.value.set(1/(canvasWidth*ratio),1/(canvasHeight*ratio));
@@ -785,6 +787,7 @@ function render(m,p,t){
    applyPose(p,t);
   }
   const cameraActive=dragging||now<cameraMotionUntil;
+  if(cameraBusy!==cameraActive){cameraBusy=cameraActive;dirty=true;}
   const playing=window.PhysicsStudio?.state.running&&!animation?.timeInvariant;
   const moving=!!(ready&&(cameraActive||playing)&&!document.querySelector('#modal')?.open);
   if(moving!==fastMotion){fastMotion=moving;dirty=true;}

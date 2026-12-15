@@ -11,7 +11,7 @@ module.exports=function(revision){
  for(const file of ['index.html','48-model-review.html','experiment-examples.html']){
   add(file);
   const html=fs.readFileSync(path.join(root,file),'utf8');
-  for(const match of html.matchAll(/(?:src|href)="([\w.-]+\.(?:css|js)\?v=[\w-]+)"/g))add(match[1]);
+  for(const match of html.matchAll(/<(?:script|link)\b[^>]*?\s(?:src|href)="([\w.-]+\.(?:css|js)\?v=[\w-]+)"/g))add(match[1]);
  }
  for(const engine of ['sculpture.js','sculpture-legacy.js'])add(engine+'?v='+revision);
  for(const name of ['lab.svg','assets/optical-cover.webp','assets/seu-emblem-preview.jpg','assets/seu-emblem.jpg','assets/press-rings.webp','assets/press-spring.webp','assets/press-detector.webp'])add(name);
