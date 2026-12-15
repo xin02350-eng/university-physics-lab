@@ -9,7 +9,7 @@ const {pw,base,chrome}=require('./config.cjs'),assert=require('assert/strict');
   await p.goto(base);assert.equal(await p.evaluate(async()=>(await navigator.serviceWorker.getRegistrations()).length),0);
   await p.click('[data-offline-open]');
   let corrupt=true,attempts=0;
-  await p.route('**/assets/models/rc-circuit.glb.p2*',r=>{
+  await p.route('**/assets/models/rc-circuit.glb.p3*',r=>{
    if(!corrupt)return r.continue();
    attempts++;
    return r.fulfill({status:200,body:'incomplete'});

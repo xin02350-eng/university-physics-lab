@@ -6,7 +6,7 @@ const files=fs.readdirSync(models).filter(f=>f.endsWith('.glb'));
 assert.equal(files.length,48);
 for(const file of files){
  const src=fs.readFileSync(path.join(models,file));
- const packed=zlib.gunzipSync(fs.readFileSync(path.join(models,file+'.p2')));
+ const packed=zlib.zstdDecompressSync(fs.readFileSync(path.join(models,file+'.p3')));
  const restored=Buffer.from(packed),n=packed.readUInt32LE(12);
  const manifest=JSON.parse(src.toString('utf8',20,20+n));
  for(const entry of manifest.accessors){
@@ -36,7 +36,7 @@ console.log('48 lossless round trips');
   assert(!requests.some(u=>/sculpture.*js|\.glb/.test(u)));
   await p.click('.cover-actions [data-open]');
   await p.waitForFunction(()=>PhysicsSculpture.ready);
-  const url=requests.find(u=>u.includes('magnetic-orbit.glb.p2'));
+  const url=requests.find(u=>u.includes('magnetic-orbit.glb.p3'));
   assert(url);
   await p.waitForFunction(async u=>!!(await caches.match(u)),url);
   await p.reload();

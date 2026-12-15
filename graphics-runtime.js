@@ -9,16 +9,19 @@ function isCurrent(){const s=current();return s?.page==='model'&&s.model?.id===l
 let warm;
 // Exact, content-addressed compressed files only. Storage denial is harmless.
 const storeName='physics-models-p1';
-// Reuse verified v41-v44 downloads without re-fetching during the upgrade.
-profile.legacyResponses=new WeakSet();
+// Reuse verified v41-v47 downloads without re-fetching during the upgrade.
+profile.legacyResponses=new WeakMap();
 profile.fetchPacked=async(url,signal)=>{
  let cached;
  try{
   const store=await caches.open(storeName);
   cached=await store.match(url);
   if(!cached){
-   cached=await store.match(url.replace('.glb.p2','.glb.p1'));
-   if(cached)profile.legacyResponses.add(cached);
+   for(const format of ['p2','p1']){
+    cached=await store.match(url.replace('.glb.p3','.glb.'+format));
+    if(cached){profile.legacyResponses.set(cached,format);break}
+   }
+
   }
  }catch{}
  if(signal.aborted)throw new DOMException('Canceled','AbortError');
@@ -33,7 +36,8 @@ profile.keepPacked=async(url,bytes)=>{
    for(const key of keys.slice(0,Math.max(0,keys.length-48)))await cache.delete(key);
    }else{
    await cache.delete(url);
-   await cache.delete(url.replace('.glb.p2','.glb.p1'));
+   await cache.delete(url.replace('.glb.p3','.glb.p2'));
+   await cache.delete(url.replace('.glb.p3','.glb.p1'));
   }
  }catch{}
 };
@@ -47,7 +51,7 @@ function warmModel(id=current()?.model?.id,intent=false){
  if(warm?.id===id&&!warm.control.signal.aborted)return;
  cancelWarm();
  const control=new AbortController(),timer=setTimeout(()=>{control.abort();if(warm?.control===control)warm=null;},60000);
- const promise=profile.fetchPacked(info.url.replace('.glb','.glb.p2'),control.signal).catch(()=>null);
+ const promise=profile.fetchPacked(info.url.replace('.glb','.glb.p3'),control.signal).catch(()=>null);
  warm={id,control,timer,promise};
 }
 // Prepare one selected file, without activating WebGL or changing the route.

@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <link rel="icon" href="lab.svg" type="image/svg+xml">
   <meta name="theme-color" content="#4c7d2c">
-  <link rel="preload" as="script" href="exhibit.js?v=b7a3132932be">
+  <link rel="preload" as="script" href="exhibit.js?v=b35a6b82382d">
   <title>东南大学 · 大学物理仿真实验平台</title>
   <script>
   (()=>{
-    window.PhysicsGraphicsRevision="47-9044c0cc50af";
+    window.PhysicsGraphicsRevision="48-c6a4d51b734b";
     // Deep links can overlap the graphics download with the main application.
     const net=navigator.connection||{};
     if(/^#model\/[a-z0-9-]+(?:\/preset\/[0-2])?$/.test(location.hash)&&!document.hidden&&
@@ -89,6 +89,60 @@
         <nav class="exhibition-nav" aria-label="展厅导航"><button data-page="home">探索首页</button><button data-page="library">交互实验</button><button data-page="projects">我的项目</button></nav><div class="top-actions"><button id="search-button" class="search-trigger"><span data-icon="search"></span><span>查找模型或物理概念</span><kbd>/</kbd></button><button class="icon-button" id="import-button" title="导入项目" aria-label="导入项目"><span data-icon="upload"></span></button><button class="avatar" id="help-button" aria-label="快速上手">?</button></div>
       </header>
       <main id="app" tabindex="-1"></main>
+      <!--start-view--><script>// Clicks during transfer set the actual route. The full app takes over that route.
+(()=>{
+ const rows=[["projectile","抛体运动实验台","Projectile motion"],["circular-motion","圆周运动与向心加速度","Circular motion and centripetal acceleration"],["river-crossing","渡河与相对速度","River crossing and relative velocity"],["incline-friction","斜面与摩擦阈值","Inclined plane and friction"],["atwood-machine","阿特伍德机","Atwood machine"],["collision-lab","一维碰撞实验室","One-dimensional collisions"],["work-braking","制动距离与功","Braking and work–energy"],["rolling-race","刚体纯滚动赛道","Rolling bodies and rotational inertia"],["venturi-flow","文丘里管与伯努利方程","Venturi flow and Bernoulli pressure"],["electric-dipole","双点电荷电场","Point-charge fields and potential"],["gauss-sphere","高斯球面实验","Gauss’s law and spherical charge"],["dielectric-capacitor","电容器与介质插入","Dielectric capacitor"],["rc-circuit","RC 充放电","RC charging and discharging"],["parallel-wires","平行电流的磁场与力","Forces between parallel currents"],["magnetic-orbit","带电粒子的磁偏转","Charged particles in a magnetic field"],["motional-emf","滑动导体棒发电","Motional emf and Lenz’s law"],["rl-circuit","RL 自感暂态","RL switching and magnetic energy"],["rotating-coil","旋转线圈交流发电","Rotating-coil generator"],["harmonic-motion","弹簧振子的相位","Simple harmonic motion"],["oscillator-energy","振动的能量交换","Energy in a harmonic oscillator"],["beat-lissajous","拍与李萨如图","Beats and Lissajous figures"],["damped-oscillator","阻尼的三种状态","Damped harmonic motion"],["forced-resonance","受迫振动与共振","Driven oscillations and resonance"],["travelling-wave","行波与质点运动","Travelling transverse wave"],["standing-wave","弦的驻波与谐波","Standing waves on a string"],["wave-interference","双源波的相干干涉","Two-source interference"],["acoustic-doppler","声波多普勒效应","Acoustic Doppler effect"],["slit-diffraction","单缝、双缝与光栅","Single slit, double slit and grating"],["thin-film","薄膜与牛顿环","Thin-film interference and Newton’s rings"],["polarization","偏振与马吕斯定律","Polarisation and Malus’s law"],["thin-lens","薄透镜与成像","Thin lenses and image formation"],["ideal-gas","理想气体状态与压强","Ideal gas and molecular motion"],["maxwell-speeds","麦克斯韦速率分布","Maxwell speed distribution"],["thermodynamic-paths","热力学过程与第一定律","Thermodynamic paths and the first law"],["carnot-cycle","卡诺循环与效率极限","Carnot cycle and efficiency limit"],["entropy-processes","不可逆过程与熵增","Irreversibility and entropy generation"],["lorentz-spacetime","洛伦兹变换与时空间隔","Lorentz spacetime and simultaneity"],["relativistic-energy","相对论能量与动量","Relativistic momentum and energy"],["blackbody-spectrum","普朗克黑体辐射","Black-body radiation"],["photoelectric-effect","光电效应与截止频率","Photoelectric effect"],["compton-scattering","康普顿散射","Compton scattering"],["hydrogen-spectrum","氢原子能级与光谱","Hydrogen levels and spectral lines"],["matter-wave-uncertainty","物质波与高斯波包","Matter waves and Gaussian-packet spreading"],["infinite-well","无限深势阱与叠加态","Infinite well and coherent superposition"],["quantum-tunneling","矩形势垒量子隧穿","Quantum tunnelling through a finite barrier"],["radioactive-decay","两级放射性衰变链","Two-stage radioactive decay"],["nuclear-binding","核结合能与质量亏损","Nuclear binding and mass defect"],["particle-conservation","粒子对撞与守恒筛查","Particle collisions and conservation screening"]];
+ const root=document.getElementById('app');
+ let en=false;
+ try{en=localStorage.getItem('physics-studio.locale')==='en'}catch{}
+ const t=(zh,english)=>en?english:zh;
+ const title=row=>row[en?2:1];
+ const arrow='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>';
+ const style=document.createElement('style');
+ style.textContent=`
+ body[data-opening] .top-actions,body[data-opening] .mobile-menu,body[data-opening] .exhibition-nav,body[data-opening] .footer{visibility:hidden}
+ .start-catalog{max-width:1400px;padding:32px 5%;margin:auto;color:#234536}
+ .start-catalog h1{font:500 clamp(28px,3vw,46px)/1.3 var(--press-serif);margin:14px 0 28px}
+ .start-catalog nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:0 24px}
+ .start-catalog a{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 0;color:#244735;text-decoration:none;border-bottom:1px solid #ccd6ca}
+ .start-catalog a:hover{text-decoration:underline}
+ .start-catalog small{color:#756039;font:14px Georgia,serif}
+ .start-catalog img{display:block;width:100%;max-height:46vh;object-fit:contain;background:#f0f2ec}
+ .start-catalog p{font-size:15px;line-height:1.6}
+ `;
+ function show(){
+  if(window.PhysicsStudio)return;
+  const parts=location.hash.slice(1).split('/');
+  const row=parts[0]==='model'&&rows.find(item=>item[0]===parts[1]);
+  document.body.dataset.page='home';
+  root.dataset.languageIgnore='';
+  if(row){
+   const preset=parts[2]==='preset'&&/^[0-2]$/.test(parts[3])?parts[3]:'0';
+   root.innerHTML='<section class="start-catalog"><a href="#library">'+t('← 实验目录','← Experiments')+'</a><h1>'+title(row)+'</h1><img alt="'+t('装置预览','Apparatus preview')+'" src="assets/exhibit-gallery/'+row[0]+'-p'+preset+'.webp?v=36"><p role="status">'+t('正在加载交互实验…','Loading the interactive experiment…')+'</p></section>';
+  }else if(parts[0]==='library'){
+   root.innerHTML='<section class="start-catalog"><a href="#home">'+t('← 展厅首页','← Home')+'</a><h1>'+t('物理实验展廊','Physics experiments')+'</h1><nav>'+rows.map((r,i)=>'<a href="#model/'+r[0]+'"><small>'+String(i+1).padStart(2,'0')+'</small>'+title(r)+'</a>').join('')+'</nav></section>';
+  }else if(parts[0]==='projects'){
+   root.innerHTML='<p class="start-catalog">'+t('正在读取本机项目…','Opening saved projects…')+'</p>';
+  }else{
+   root.innerHTML='<div class="press-home publication-home"><section class="optical-cover"><div class="optical-art" aria-hidden="true"></div><div class="optical-title"><p class="edition">'+t('东南大学 · 物理实验数字展厅','Southeast University · Digital Physics Exhibition')+'</p><h1>'+t('大学物理<br><em>交互实验室</em>','University Physics<br><em>Interactive Laboratory</em>')+'</h1><p class="optical-intro">'+t('从力学到近代物理，探索器件、现象与定律。','Explore instruments and physical laws, from mechanics to modern physics.')+'</p><div class="cover-actions"><button data-start="library">'+t('浏览全部实验','Browse all experiments')+arrow+'</button><button data-start="model/magnetic-orbit">'+t('进入电子束实验','Open the electron-beam experiment')+arrow+'</button></div></div><div class="optical-caption">'+t('光学　／　三棱镜色散示意','Optics / Prism dispersion · illustration')+'</div></section></div>';
+   root.querySelectorAll('[data-start]').forEach(button=>button.onclick=()=>{location.hash=button.dataset.start});
+  }
+ }
+ document.head.append(style);
+ document.body.dataset.opening='';
+ if(en)document.documentElement.dataset.locale='en';
+ addEventListener('hashchange',show);
+ window.finishFirstView=()=>{
+  removeEventListener('hashchange',show);
+  delete document.body.dataset.opening;
+  delete document.body.dataset.page;
+  delete root.dataset.languageIgnore;
+  style.remove();
+  delete window.finishFirstView;
+ };
+ show();
+})();
+</script><!--end-view-->
       <footer class="footer"><span>东南大学 · 大学物理仿真实验平台 <i> / </i> 止于至善</span><span>《物理学》第七版 · 上下册核心模型</span></footer>
     </div>
   </div>
@@ -97,6 +151,6 @@
   <dialog id="modal" aria-labelledby="modal-title"><div id="modal-content"></div></dialog>
   <div id="toast" role="status" aria-live="polite"></div>
   <script>window.PHYSICS_MODELS=[];</script>
-  <script src="exhibit.js?v=b7a3132932be"></script>
+  <script src="exhibit.js?v=b35a6b82382d"></script>
 </body>
 </html>

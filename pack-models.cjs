@@ -28,8 +28,8 @@ for(const file of fs.readdirSync(dir).filter(f=>f.endsWith('.glb'))){
    }
   }
  }
- const data=zlib.gzipSync(dst,{level:7});
- fs.writeFileSync(path.join(dir,file+'.p2'),data);
+ const data=zlib.zstdCompressSync(dst,{params:{[zlib.constants.ZSTD_c_compressionLevel]:15}});
+ fs.writeFileSync(path.join(dir,file+'.p3'),data);
  raw+=b.length;packed+=data.length;
  if(file.startsWith('magnetic'))console.log(file,b.length,data.length);
 }

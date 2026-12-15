@@ -16,7 +16,7 @@ module.exports=function(revision){
  for(const engine of ['sculpture.js','sculpture-legacy.js'])add(engine+'?v='+revision);
  for(const name of ['lab.svg','assets/optical-cover.webp','assets/seu-emblem-preview.jpg','assets/seu-emblem.jpg','assets/press-rings.webp','assets/press-spring.webp','assets/press-detector.webp'])add(name);
  const manifest=JSON.parse(fs.readFileSync(path.join(root,'precision-assets.js'),'utf8').match(/PrecisionManifest=(.+?);[\r\n]/)[1]);
- for(const {url} of Object.values(manifest))add(url.replace(/^\.\//,'').replace('.glb','.glb.p2'));
+ for(const {url} of Object.values(manifest))add(url.replace(/^\.\//,'').replace('.glb','.glb.p3'));
  for(const folder of ['precision-previews','exhibit-gallery']){
   for(const file of fs.readdirSync(path.join(root,'assets',folder)).sort())if(/\.(jpg|webp)$/.test(file))add('assets/'+folder+'/'+file);
  }

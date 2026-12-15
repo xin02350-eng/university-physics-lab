@@ -21,7 +21,7 @@
   const box=document.querySelector('#offline-pack');
   if(!box)return;
   const labels={
-   idle:text('提前保存全部 48 个实验、图库和范例，约 42 MB。请保持本页打开，完成后可在同一浏览器断网演示。','Save all 48 experiments, images and examples (about 42 MB). Keep this page open. Use the same browser offline.'),
+   idle:text('提前保存全部 48 个实验、图库和范例，约 34 MB。请保持本页打开，完成后可在同一浏览器断网演示。','Save all 48 experiments, images and examples (about 34 MB). Keep this page open. Use the same browser offline.'),
    starting:text('正在检查浏览器和可用资源…','Checking browser and files…'),
    downloading:text('正在保存并校验','Saving and verifying')+' · '+Math.floor(100*bytesDone/bytesTotal)+'%　'+(bytesDone/1e6).toFixed(1)+' / '+(bytesTotal/1e6).toFixed(1)+' MB',
    repair:text('本机离线包缺少部分文件。联网后只需补齐缺失内容。','Some files are missing. Reconnect to repair the local copy.'),
@@ -66,7 +66,7 @@
       // Reuse an earlier URL only after the content hash matches this release.
       hit=await caches.match(url,{cacheName:active.name,ignoreSearch:true});
      }
-     if(!hit&&url.pathname.endsWith('.glb.p2'))hit=await caches.match(url,{cacheName:'physics-models-p1'});
+     if(!hit&&url.pathname.endsWith('.glb.p3'))hit=await caches.match(url,{cacheName:'physics-models-p1'});
     }
     if(!hit&&localOnly)return false;
     const {bytes,type}=hit?{bytes:await hit.arrayBuffer(),type:hit.headers.get('content-type')}:await download(url,signal);

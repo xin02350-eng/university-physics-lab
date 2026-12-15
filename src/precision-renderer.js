@@ -1,3 +1,4 @@
+import {decompress as unzstd} from 'fzstd';
 import {gunzipSync} from 'fflate';
 import {finishProbabilityCoordinates} from './probability-coordinates.js';
 import {finishRelativityCoordinates} from './relativity-coordinates.js';
@@ -185,10 +186,12 @@ function init(target){
 
  camera=new T.PerspectiveCamera(32,1,.02,150);camera.position.set(7,4.8,9);
  controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=false;controls.enablePan=true;controls.minDistance=.45;controls.maxDistance=32;controls.minPolarAngle=.12;controls.maxPolarAngle=Math.PI*.485;controls.target.set(0,1.4,0);controls.addEventListener('change',()=>dirty=true);
+ controls.addEventListener('start',()=>{dragging=true;dirty=true});
+ controls.addEventListener('end',()=>{dragging=false;dirty=true});
  scene.add(new T.HemisphereLight('#fffdf8','#87918d',.47));scene.environmentIntensity=.90;
  const key=new T.DirectionalLight('#fffdf6',1.45);key.position.set(-4,8,5);key.castShadow=true;
  const shadowSize=Math.min(renderer.capabilities.maxTextureSize,2048);
- key.shadow.mapSize.set(shadowSize,shadowSize);
+ key.shadow.mapSize.set(shadowSize,shadowSize);keyShadow=key.shadow;fullShadowSize=shadowSize;
  Object.assign(key.shadow.camera,{left:-7,right:7,top:8,bottom:-6,near:.1,far:28});key.shadow.bias=-.00012;key.shadow.normalBias=.0035;key.shadow.radius=3.2;key.shadow.blurSamples=8;scene.add(key);
  const rim=new T.DirectionalLight('#e8eff4',.65);rim.position.set(6,5,-5);scene.add(rim);const fill=new T.DirectionalLight('#edf3f3',.38);fill.position.set(-5,3,-4);scene.add(fill);
  const floor=new T.Mesh(new T.PlaneGeometry(200,200),new T.ShadowMaterial({color:'#323a3c',opacity:.16}));floor.rotation.x=-Math.PI/2;floor.position.y=.0095;floor.receiveShadow=true;floor.userData.alwaysAO=true;scene.add(floor);
@@ -250,7 +253,7 @@ async function verifyBuffer(buffer,info){
  return buffer;
 }
 async function unpackModel(bytes,signal,legacy){
- const data=typeof DecompressionStream==='function'
+ const data=!legacy?unzstd(new Uint8Array(bytes)):typeof DecompressionStream==='function'
   ?new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
   :gunzipSync(new Uint8Array(bytes));
  if(signal.aborted)throw new DOMException('Canceled','AbortError');
@@ -258,7 +261,7 @@ async function unpackModel(bytes,signal,legacy){
  const n=view.getUint32(12,true),start=28+n;
  const json=JSON.parse(new TextDecoder().decode(data.subarray(20,20+n)));
  const dst=data.slice();
- if(legacy){
+ if(legacy==='p1'){
   for(const v of json.bufferViews){
    const a=start+(v.byteOffset||0),len=v.byteLength,stride=v.target===34963?2:4;
    if(a<start||a+len>data.length)throw Error('Invalid model buffer');
@@ -301,11 +304,11 @@ async function fetchModel(id,info){
   const timer=setTimeout(()=>{expired=true;control.abort();},60000);
   try{
    const url=new URL(info.url,document.baseURI);
-   if(!attempt)url.pathname+='.p2';
+   if(!attempt)url.pathname+='.p3';
    const response=attempt?await fetch(url.href,{signal:control.signal}):await (warm?.promise||window.PhysicsCompatibility.fetchPacked(url.href,control.signal));
    if(!response?.ok)throw Error('模型文件载入失败：'+id);
    const bytes=await response.arrayBuffer();
-   const legacy=window.PhysicsCompatibility.legacyResponses.has(response);
+   const legacy=window.PhysicsCompatibility.legacyResponses.get(response);
    const buffer=attempt?bytes:await unpackModel(bytes,control.signal,legacy);
    if(buffer.byteLength<12||new DataView(buffer).getUint32(0,true)!==0x46546c67)throw Error('Invalid model');
    await verifyBuffer(buffer,info);
@@ -313,7 +316,7 @@ async function fetchModel(id,info){
    return buffer;
    }catch(error){
    if((control.signal.aborted&&!expired)||attempt)throw error;
-   window.PhysicsCompatibility.keepPacked(info.url.replace('.glb','.glb.p2'),null);
+   window.PhysicsCompatibility.keepPacked(info.url.replace('.glb','.glb.p3'),null);
   }
   finally{clearTimeout(timer);if(pendingFetches.get(id)===control)pendingFetches.delete(id);}
  }
@@ -583,12 +586,50 @@ function applyPose(p,t){
 function prepareFrameView(){
   asset?.traverse(o=>{if(o.userData.gallerySectionCover)o.visible=viewMode!=='detail'&&viewMode!=='phenomenon';});camera.layers.enable(1);if(((viewMode==='detail'||(viewMode==='part'&&!partInfo()?.auxiliary))&&currentModel?.chapter<14)||((currentModel?.chapter>=5&&currentModel?.chapter<=8||modelId==='photoelectric-effect')&&viewMode==='overall'&&!museumExhibit?.section))camera.layers.disable(1);
 }
+// Measure consecutive active frames, never loading time or a background gap.
+// Only the offscreen passes change resolution. Canvas, labels and captures
+// retain their full display dimensions throughout the interaction.
+let shadowKey='',keyShadow,fullShadowSize,headroom=0;
+let qualityStep=0,previousPaint=0,elapsed=0,samples=0,dragging=false,appliedRatio=0;
+function resetBudget(){
+ qualityStep=0;previousPaint=0;elapsed=0;samples=0;headroom=0;
+}
+function motionBudget(active,now){
+ if(!active){previousPaint=elapsed=samples=0;return}
+ const dt=now-previousPaint;previousPaint=now;
+ if(dt<8||dt>220)return;
+ elapsed+=dt;samples++;
+ if(samples<12)return;
+ const avg=elapsed/samples;
+ headroom=avg<18?headroom+1:0;
+ if(avg>31&&qualityStep<2)qualityStep+=avg>55?2:1;
+ else if(headroom>=8&&qualityStep>0){qualityStep--;headroom=0;}
+ qualityStep=Math.min(2,qualityStep);
+ elapsed=samples=0;
+}
+function configurePasses(active){
+ const variableShadow=active&&qualityStep>0&&modelId!=='magnetic-orbit'&&modelId!=='photoelectric-effect';
+ const shadowSize=variableShadow?Math.min(fullShadowSize,1024):fullShadowSize;
+ if(keyShadow&&keyShadow.mapSize.x!==shadowSize){
+  keyShadow.mapSize.set(shadowSize,shadowSize);
+  keyShadow.map?.dispose();keyShadow.map=null;
+  keyShadow.mapPass?.dispose();keyShadow.mapPass=null;
+  renderer.shadowMap.needsUpdate=true;
+ }
+ const native=renderer.getPixelRatio();
+ const ratio=active&&qualityStep?Math.min(native,qualityStep===1?Math.max(.9,native*.78):Math.max(.75,native*.60)):native;
+ if(appliedRatio===ratio)return;
+ composer.setPixelRatio(ratio);
+ if(compatibilityAA)compatibilityAA.uniforms.resolution.value.set(1/(canvasWidth*ratio),1/(canvasHeight*ratio));
+ appliedRatio=ratio;
+ host.dataset.motionScale=String(ratio/native);
+}
 function updateViewport(){
   const W=Math.round(host.clientWidth),H=Math.round(host.clientHeight);if(!W||!H)return false;
   const ratio=livePixelRatio(W,H);
   if(canvasWidth!==W||canvasHeight!==H||renderer.getPixelRatio()!==ratio){
    const prior=homePose?{direction:camera.position.clone().sub(controls.target).normalize(),ratio:camera.position.distanceTo(controls.target)/homePose.position.distanceTo(homePose.target),distance:camera.position.distanceTo(controls.target),viewMode,macro,museumSection:museumExhibit?.section}:null;
-   canvasWidth=W;canvasHeight=H;
+   canvasWidth=W;canvasHeight=H;resetBudget();appliedRatio=0;
    if(renderer.getPixelRatio()!==ratio){renderer.setPixelRatio(ratio);composer.setPixelRatio(ratio);}
    renderer.setSize(W,H,false);composer.setSize(W,H);camera.aspect=W/H;camera.updateProjectionMatrix();
    if(compatibilityAA)compatibilityAA.uniforms.resolution.value.set(1/(W*ratio),1/(H*ratio));
@@ -602,7 +643,7 @@ function syncDisplayedFrame(){
  if(renderer){renderer.shadowMap.autoUpdate=true;renderer.shadowMap.needsUpdate=true;}
  const live=window.PhysicsStudio?.state,p=live?.model?.id===modelId?live.params:currentParams,t=live?.model?.id===modelId?live.time:currentTime;
  if(!ready||host?.dataset.ready!=='true'||!p||modelId+JSON.stringify(p)!==signature)throw Error('请在模型更新完成后导出图像。');
- if(lastTime!==t)applyPose(p,t);if(!updateViewport())throw Error('请在模型更新完成后导出图像。');asset.updateMatrixWorld(true);dynamic.updateMatrixWorld(true);prepareFrameView();controls.update();composer.render();positionLabels();host.dataset.frameTime=String(t);dirty=false;
+ if(lastTime!==t)applyPose(p,t);if(!updateViewport())throw Error('请在模型更新完成后导出图像。');asset.updateMatrixWorld(true);dynamic.updateMatrixWorld(true);prepareFrameView();controls.update();configurePasses(false);composer.render();positionLabels();host.dataset.frameTime=String(t);dirty=false;
 }
 function render(m,p,t){
  if(contextLost||document.hidden)return;cancelPending(m.id);
@@ -627,21 +668,27 @@ function render(m,p,t){
    if(exposure)exposure.value=String(renderer.toneMappingExposure);
    dirty=true;
   }
-  const sig=m.id+JSON.stringify(p);if(sig!==signature){const preserve=modelId===m.id;modelId=m.id;signature=sig;build(m,p,t,preserve);}
+  const sig=m.id+JSON.stringify(p);if(sig!==signature){const preserve=modelId===m.id;if(!preserve){resetBudget();dragging=false;}modelId=m.id;signature=sig;build(m,p,t,preserve);}
   if(!updateViewport())return;
   refreshPartPanel();
   const now=performance.now();
   if(ready&&lastTime!==t&&(now-lastPaint>=14||!Number.isFinite(lastTime))){
    applyPose(p,t);
   }
-  const moving=!!(ready&&window.PhysicsStudio?.state.running&&!document.querySelector('#modal')?.open&&!animation?.timeInvariant);
+  const moving=!!(ready&&(dragging||window.PhysicsStudio?.state.running&&!animation?.timeInvariant)&&!document.querySelector('#modal')?.open);
   if(moving!==fastMotion){fastMotion=moving;dirty=true;}
   controls.update();
   if(dirty){
    prepareFrameView();
+   motionBudget(moving,now);
+   configurePasses(moving);
    if(motionAO)motionAO.enabled=!moving;
    // Only static apparatus can reuse shadows. Dynamic traces do not cast.
-   renderer.shadowMap.autoUpdate=!(moving&&modelId==='magnetic-orbit'&&Number.isFinite(lastTime)&&host.dataset.ready==='true');
+   const key=[modelId,viewMode,museumExhibit?.section,camera.layers.mask].join(':');
+   const staticRig=modelId==='magnetic-orbit'||modelId==='photoelectric-effect';
+
+   renderer.shadowMap.autoUpdate=!moving||key!==shadowKey||host.dataset.ready!=='true'||!staticRig;
+   if(renderer.shadowMap.autoUpdate)shadowKey=key;
    if(renderer.shadowMap.autoUpdate)renderer.shadowMap.needsUpdate=true;
    composer.render();positionLabels();
    attr(host,'data-camera-pose',JSON.stringify({position:camera.position.toArray(),target:controls.target.toArray()}));
