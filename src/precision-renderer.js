@@ -249,7 +249,7 @@ async function verifyBuffer(buffer,info){
  if(globalThis.crypto?.subtle&&info?.sha256){const hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',buffer))].map(x=>x.toString(16).padStart(2,'0')).join('');if(hash!==info.sha256)throw Error('模型版本校验不一致：'+info.title);}
  return buffer;
 }
-async function unpackModel(bytes,signal){
+async function unpackModel(bytes,signal,legacy){
  const data=typeof DecompressionStream==='function'
   ?new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
   :gunzipSync(new Uint8Array(bytes));
@@ -258,12 +258,37 @@ async function unpackModel(bytes,signal){
  const n=view.getUint32(12,true),start=28+n;
  const json=JSON.parse(new TextDecoder().decode(data.subarray(20,20+n)));
  const dst=data.slice();
- for(const v of json.bufferViews){
-  const a=start+(v.byteOffset||0),len=v.byteLength,stride=v.target===34963?2:4;
-  if(a<start||a+len>data.length)throw Error('Invalid model buffer');
-  if(len%stride)continue;
-  let k=a;
-  for(let c=0;c<stride;c++)for(let i=c;i<len;i+=stride)dst[a+i]=data[k++];
+ if(legacy){
+  for(const v of json.bufferViews){
+   const a=start+(v.byteOffset||0),len=v.byteLength,stride=v.target===34963?2:4;
+   if(a<start||a+len>data.length)throw Error('Invalid model buffer');
+   if(len%stride)continue;
+   let k=a;
+   for(let c=0;c<stride;c++)for(let i=c;i<len;i+=stride)dst[a+i]=data[k++];
+  }
+  return dst.buffer;
+ }
+ const out=new DataView(dst.buffer);
+ for(const acc of json.accessors){
+  const v=json.bufferViews[acc.bufferView],offset=start+(v.byteOffset||0);
+  const width=acc.componentType===5123?2:4,lanes={SCALAR:1,VEC2:2,VEC3:3}[acc.type];
+  const count=acc.count,stride=width*lanes;
+  if(!lanes||count*stride!==v.byteLength||offset<start||offset+v.byteLength>data.length)
+   throw Error('Invalid model buffer');
+  for(let lane=0;lane<lanes;lane++){
+   const first=offset+lane*width*count;
+   let word=0,dest=offset+lane*width;
+   for(let i=first;i<first+count;i++,dest+=stride){
+    const low=data[i]|(data[i+count]<<8);
+    if(width===2){
+     word=(word+low)&65535;
+     out.setUint16(dest,word,true);
+    }else{
+     word=(word+(low|(data[i+2*count]<<16)|(data[i+3*count]<<24)))>>>0;
+     out.setUint32(dest,word,true);
+    }
+   }
+  }
  }
  return dst.buffer;
 }
@@ -276,18 +301,19 @@ async function fetchModel(id,info){
   const timer=setTimeout(()=>{expired=true;control.abort();},60000);
   try{
    const url=new URL(info.url,document.baseURI);
-   if(!attempt)url.pathname+='.p1';
+   if(!attempt)url.pathname+='.p2';
    const response=attempt?await fetch(url.href,{signal:control.signal}):await (warm?.promise||window.PhysicsCompatibility.fetchPacked(url.href,control.signal));
    if(!response?.ok)throw Error('模型文件载入失败：'+id);
    const bytes=await response.arrayBuffer();
-   const buffer=attempt?bytes:await unpackModel(bytes,control.signal);
+   const legacy=window.PhysicsCompatibility.legacyResponses.has(response);
+   const buffer=attempt?bytes:await unpackModel(bytes,control.signal,legacy);
    if(buffer.byteLength<12||new DataView(buffer).getUint32(0,true)!==0x46546c67)throw Error('Invalid model');
    await verifyBuffer(buffer,info);
-   if(!attempt&&globalThis.crypto?.subtle&&info.sha256)window.PhysicsCompatibility.keepPacked(url.href,bytes);
+   if(!attempt&&!legacy&&globalThis.crypto?.subtle&&info.sha256)window.PhysicsCompatibility.keepPacked(url.href,bytes);
    return buffer;
    }catch(error){
    if((control.signal.aborted&&!expired)||attempt)throw error;
-   window.PhysicsCompatibility.keepPacked(info.url.replace('.glb','.glb.p1'),null);
+   window.PhysicsCompatibility.keepPacked(info.url.replace('.glb','.glb.p2'),null);
   }
   finally{clearTimeout(timer);if(pendingFetches.get(id)===control)pendingFetches.delete(id);}
  }

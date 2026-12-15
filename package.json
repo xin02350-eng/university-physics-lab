@@ -8,6 +8,7 @@
     "test:idle": "node tests/test-idle.cjs",
     "test:boot": "node tests/test-boot.cjs",
     "test:intent": "node tests/test-intent.cjs",
+    "test:upgrade": "node tests/test-upgrade.cjs",
     "test:packed": "node tests/test-packed.cjs",
     "test:browsers": "node tests/test-browsers.cjs",
     "test:recovery": "node tests/test-recovery.cjs",

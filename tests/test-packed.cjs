@@ -6,13 +6,21 @@ const files=fs.readdirSync(models).filter(f=>f.endsWith('.glb'));
 assert.equal(files.length,48);
 for(const file of files){
  const src=fs.readFileSync(path.join(models,file));
- const packed=zlib.gunzipSync(fs.readFileSync(path.join(models,file+'.p1')));
+ const packed=zlib.gunzipSync(fs.readFileSync(path.join(models,file+'.p2')));
  const restored=Buffer.from(packed),n=packed.readUInt32LE(12);
- for(const v of JSON.parse(packed.toString('utf8',20,20+n)).bufferViews){
-  const start=28+n+(v.byteOffset||0),stride=v.target===34963?2:4;
-  if(v.byteLength%stride)continue;
-  const count=v.byteLength/stride;
-  for(let i=0;i<v.byteLength;i++)restored[start+i]=packed[start+(i%stride)*count+Math.floor(i/stride)];
+ const manifest=JSON.parse(src.toString('utf8',20,20+n));
+ for(const entry of manifest.accessors){
+  const view=manifest.bufferViews[entry.bufferView];
+  const offset=28+n+(view.byteOffset||0);
+  const size=entry.componentType===5126?4:2;
+  const fields=view.byteLength/size/entry.count;
+  const sums=new Array(fields).fill(0);
+  for(let i=0;i<entry.count;i++)for(let f=0;f<fields;f++){
+   let diff=0;
+   for(let k=size-1;k>=0;k--)diff=diff*256+packed[offset+(size*f+k)*entry.count+i];
+   sums[f]=(sums[f]+diff)%(256**size);
+   restored.writeUIntLE(sums[f],offset+size*(i*fields+f),size);
+  }
  }
  assert.equal(sha(restored),sha(src),file);
 }
@@ -28,7 +36,7 @@ console.log('48 lossless round trips');
   assert(!requests.some(u=>/sculpture.*js|\.glb/.test(u)));
   await p.click('.cover-actions [data-open]');
   await p.waitForFunction(()=>PhysicsSculpture.ready);
-  const url=requests.find(u=>u.includes('magnetic-orbit.glb.p1'));
+  const url=requests.find(u=>u.includes('magnetic-orbit.glb.p2'));
   assert(url);
   await p.waitForFunction(async u=>!!(await caches.match(u)),url);
   await p.reload();

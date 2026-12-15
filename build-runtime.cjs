@@ -20,8 +20,15 @@ async function bundle(threeRoot,id,file){
  // Preserve classic-script globals and existing CSS cascade.
  new (require('node:vm').Script)(js);
  outputs.push({file:'exhibit.js',data:Buffer.from(js)},{file:'exhibit.css',data:Buffer.from(css)});
- const hash=crypto.createHash('sha256');for(const output of outputs)hash.update(output.data);
- const revision=hash.digest('hex').slice(0,12);for(const o of outputs)fs.writeFileSync(path.join(root,o.file),o.data);
- for(const name of['index.html','48-model-review.html','experiment-examples.html']){const file=path.join(root,name);let html=fs.readFileSync(file,'utf8');html=html.replace(/((?:src|href)="[\w./-]+\.(?:js|css))(?:\?[^\"]*)?("[^>]*>)/g,(_,a,b)=>a+'?v=44-'+revision+b).replace(/window\.PhysicsGraphicsRevision="[^"]*"/,'window.PhysicsGraphicsRevision="44-'+revision+'"');fs.writeFileSync(file,html);}
+ const digest=data=>crypto.createHash('sha256').update(data).digest('hex').slice(0,12);
+ const revision=digest(Buffer.concat(outputs.slice(0,2).map(o=>Buffer.from(o.data))));
+ for(const o of outputs)fs.writeFileSync(path.join(root,o.file),o.data);
+ for(const name of ['index.html','48-model-review.html','experiment-examples.html']){
+  const file=path.join(root,name);
+  const html=read(name)
+   .replace(/((?:src|href)=")([\w./-]+\.(?:js|css))(?:\?[^"]*)?("[^>]*>)/g,(_,a,f,b)=>a+f+'?v='+digest(fs.readFileSync(path.join(root,f)))+b)
+   .replace(/window\.PhysicsGraphicsRevision="[^"]*"/,'window.PhysicsGraphicsRevision="45-'+revision+'"');
+  fs.writeFileSync(file,html);
+ }
  console.log('COMPATIBILITY_BUILD',JSON.stringify({revision,files:outputs.map(o=>({file:o.file,bytes:o.data.length}))}));
 })().catch(e=>{console.error(e.message);process.exitCode=1});
