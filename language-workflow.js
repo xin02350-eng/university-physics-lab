@@ -1,4 +1,11 @@
 (()=>{const rows=`
+转动线圈，观察磁通量与感应电动势的相位关系。 :: Rotate the coil to compare the phases of magnetic flux and induced EMF.
+沿探测器中的粒子轨迹，检验碰撞前后的守恒关系。 :: Trace particles through the detector and test conservation laws.
+调节空气隙，观察明暗环的位置与间距。 :: Vary the air gap to observe the positions and spacing of the fringes.
+追踪一个振动周期内动能与势能的转化。 :: Track the exchange of kinetic and potential energy over one cycle.
+从力学到近代物理，探索器件、现象与定律。 :: Explore instruments and physical laws, from mechanics to modern physics.
+光学　／　三棱镜色散示意 :: Optics / Prism dispersion · illustration
+轨道对照 :: Compare orbits
 精确数值 ::  — exact value
 质子位置 :: Proton positions
 质子与中子紧密堆积 :: Proton and neutron composition
