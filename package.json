@@ -6,6 +6,7 @@
     "build": "node pack-models.cjs && node build-runtime.cjs",
     "test:library": "node tests/test-library.cjs",
     "test:idle": "node tests/test-idle.cjs",
+    "test:restart": "node tests/test-restart.cjs",
     "test:offline": "node tests/test-offline.cjs",
     "test:boot": "node tests/test-boot.cjs",
     "test:intent": "node tests/test-intent.cjs",

@@ -4,9 +4,17 @@ const meta='lab-offline-meta:'+scope;
 const pointer=new URL('offline-active',scope).href;
 self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()));
 self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
+let activePack;
+self.addEventListener('message',e=>{
+ if(e.data?.type==='pack-ready')activePack=null;
+});
 async function installed(){
+ if(activePack)return activePack;
  const res=await caches.match(pointer,{cacheName:meta});
- return res&&res.json();
+ if(!res)return null;
+ const data=await res.json();
+ if(!data.name.startsWith('lab-offline:'+scope))return null;
+ return activePack=data;
 }
 async function serve(request,key,documentRequest){
  let cached;

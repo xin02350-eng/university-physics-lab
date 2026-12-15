@@ -21,7 +21,19 @@ module.exports=function(revision){
   for(const file of fs.readdirSync(path.join(root,'assets',folder)).sort())if(/\.(jpg|webp)$/.test(file))add('assets/'+folder+'/'+file);
  }
  const items=[...files.values()];
+ // Small gallery files share transfers only during explicit offline preparation.
+ const packs=[],directory=path.join(root,'assets','offline');
+ fs.mkdirSync(directory,{recursive:true});
+ const pictures=items.filter(item=>/^assets\/(precision-previews|exhibit-gallery)\//.test(item.url));
+ for(let i=0;i<pictures.length;i+=24){
+  const group=pictures.slice(i,i+24);
+  const payload=Buffer.concat(group.map(item=>fs.readFileSync(path.join(root,item.url))));
+  const name='gallery-'+String(i/24).padStart(2,'0')+'.bin';
+  fs.writeFileSync(path.join(directory,name),payload);
+  const token=crypto.createHash('sha256').update(payload).digest('hex').slice(0,16);
+  packs.push({url:'assets/offline/'+name+'?v='+token,files:group.map(item=>item.url)});
+ }
  const id=crypto.createHash('sha256').update(JSON.stringify(items)).digest('hex').slice(0,20);
- fs.writeFileSync(path.join(root,'offline-files.json'),JSON.stringify({id,revision,items})+'\n');
+ fs.writeFileSync(path.join(root,'offline-files.json'),JSON.stringify({id,revision,items,packs})+'\n');
  console.log('Offline pack:',items.length,'files,',items.reduce((sum,x)=>sum+x.bytes,0),'bytes');
 };

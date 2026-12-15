@@ -27,9 +27,9 @@ async function bundle(threeRoot,id,file){
   const file=path.join(root,name);
   const html=read(name)
    .replace(/((?:src|href)=")([\w./-]+\.(?:js|css))(?:\?[^"]*)?("[^>]*>)/g,(_,a,f,b)=>a+f+'?v='+digest(fs.readFileSync(path.join(root,f)))+b)
-   .replace(/window\.PhysicsGraphicsRevision="[^"]*"/,'window.PhysicsGraphicsRevision="46-'+revision+'"');
+   .replace(/window\.PhysicsGraphicsRevision="[^"]*"/,'window.PhysicsGraphicsRevision="47-'+revision+'"');
   fs.writeFileSync(file,html);
  }
- require('./build-offline.cjs')('46-'+revision);
+ require('./build-offline.cjs')('47-'+revision);
  console.log('COMPATIBILITY_BUILD',JSON.stringify({revision,files:outputs.map(o=>({file:o.file,bytes:o.data.length}))}));
 })().catch(e=>{console.error(e.message);process.exitCode=1});
