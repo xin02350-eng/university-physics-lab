@@ -19,7 +19,7 @@ const path=require('path'),fs=require('fs'),assert=require('assert/strict');
    await p.evaluate(()=>PhysicsStudio.openModel('rc-circuit'));
    await p.waitForFunction(()=>PhysicsSculpture.ready&&document.querySelector('#sculpture-host').dataset.ready==='true');
    assert.equal(requests.length,mode.startsWith('cached-')?0:1);
-   if(requests.length)assert(requests[0].endsWith(mode==='damaged-v44'?'.glb':'.glb.p3'));
+   if(requests.length)assert(requests[0].endsWith(mode==='damaged-v44'?'.glb':'.glb.p4'));
    assert.deepEqual(await p.evaluate(()=>PhysicsSculpture.errors),[]);
    console.log(mode,'PASS');await p.close();
   }

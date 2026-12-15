@@ -36,7 +36,7 @@ console.log('48 lossless round trips');
   assert(!requests.some(u=>/sculpture.*js|\.glb/.test(u)));
   await p.click('.cover-actions [data-open]');
   await p.waitForFunction(()=>PhysicsSculpture.ready);
-  const url=requests.find(u=>u.includes('magnetic-orbit.glb.p3'));
+  const url=requests.find(u=>/magnetic-orbit\.glb\.p[34]/.test(u));
   assert(url);
   await p.waitForFunction(async u=>!!(await caches.match(u)),url);
   await p.reload();

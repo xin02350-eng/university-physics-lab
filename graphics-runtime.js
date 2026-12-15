@@ -11,6 +11,8 @@ let warm;
 const storeName='physics-models-p1';
 // Reuse verified v41-v47 downloads without re-fetching during the upgrade.
 profile.legacyResponses=new WeakMap();
+profile.streams=/*stream-files*/{};
+profile.streamResponse=new WeakMap();
 profile.fetchPacked=async(url,signal)=>{
  let cached;
  try{
@@ -25,7 +27,20 @@ profile.fetchPacked=async(url,signal)=>{
   }
  }catch{}
  if(signal.aborted)throw new DOMException('Canceled','AbortError');
- return cached||fetch(url,{signal});
+ if(cached)return cached;
+ const id=new URL(url,document.baseURI).pathname.split('/').pop().split('.')[0];
+ const spec=profile.streams[id];
+ if(spec&&navigator.onLine!==false&&!navigator.serviceWorker?.controller&&globalThis.crypto?.subtle&&window.ReadableStream){
+  const path=new URL(url,document.baseURI);
+  path.pathname=path.pathname.replace(/\.p3$/,'.p4');path.search='?v='+spec.digest;
+  let response;
+  try{response=await caches.match(path.href,{cacheName:storeName})}catch{}
+  const fromCache=!!response;
+  response=response||await fetch(path.href,{signal});
+  profile.streamResponse.set(response,{...spec,url:path.href,fromCache});
+  return response;
+ }
+ return fetch(url,{signal});
 };
 profile.keepPacked=async(url,bytes)=>{
  try{

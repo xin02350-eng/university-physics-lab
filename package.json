@@ -3,7 +3,8 @@
   "version": "39.0.0",
   "private": true,
   "scripts": {
-    "build": "node pack-models.cjs && node build-runtime.cjs",
+    "build": "node pack-models.cjs && node pack-stream.cjs && node build-runtime.cjs",
+    "test:stream": "node tests/test-stream.cjs",
     "test:online": "node tests/test-online.cjs",
     "test:library": "node tests/test-library.cjs",
     "test:idle": "node tests/test-idle.cjs",

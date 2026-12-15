@@ -188,6 +188,7 @@ function init(target){
  controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=false;controls.enablePan=true;controls.minDistance=.45;controls.maxDistance=32;controls.minPolarAngle=.12;controls.maxPolarAngle=Math.PI*.485;controls.target.set(0,1.4,0);controls.addEventListener('change',()=>dirty=true);
  controls.addEventListener('start',()=>{dragging=true;dirty=true});
  controls.addEventListener('end',()=>{dragging=false;dirty=true});
+ renderer.domElement.addEventListener('wheel',()=>{cameraMotionUntil=performance.now()+155;dirty=true},{passive:true});
  scene.add(new T.HemisphereLight('#fffdf8','#87918d',.47));scene.environmentIntensity=.90;
  const key=new T.DirectionalLight('#fffdf6',1.45);key.position.set(-4,8,5);key.castShadow=true;
  const shadowSize=Math.min(renderer.capabilities.maxTextureSize,2048);
@@ -295,30 +296,127 @@ async function unpackModel(bytes,signal,legacy){
  }
  return dst.buffer;
 }
+// Read the complete topology first. The remainder restores low bits on the
+// existing buffers, without replacing the user's camera, time or controls.
+const refinements=new WeakMap(),levels=new WeakMap();
+async function streamModel(response,spec,info,signal){
+ const reader=response.body.getReader(),bytes=new Uint8Array(spec.size);
+ let cursor=0;
+ async function readTo(limit){
+  while(cursor<limit){
+   const {value,done}=await reader.read();
+   if(done||signal.aborted||cursor+value.byteLength>bytes.length)throw Error('Incomplete geometry');
+   bytes.set(value,cursor);cursor+=value.byteLength;
+  }
+ }
+ await readTo(spec.first);
+ const base=await unpackModel(bytes.slice(0,spec.first).buffer,signal);
+ await verifyBuffer(base,spec);
+ const complete=(async()=>{
+  await readTo(spec.size);
+  await verifyBuffer(bytes.buffer,{sha256:spec.digest});
+  const residue=unzstd(bytes.subarray(spec.first)),exact=base.slice(0);
+  const view=new DataView(exact),n=view.getUint32(12,true);
+  const json=JSON.parse(new TextDecoder().decode(new Uint8Array(exact,20,n)));
+  if(residue.length!==exact.byteLength)throw Error('Invalid refinement');
+  for(const a of json.accessors){
+   if(a.componentType!==5126||a.type!=='VEC3')continue;
+   const start=28+n+(json.bufferViews[a.bufferView].byteOffset||0);
+   for(let l=0;l<3;l++){
+    const k=start+l*4*a.count;
+    for(let i=0;i<a.count;i++){
+     const at=start+(3*i+l)*4;
+     view.setUint16(at,view.getUint16(at,true)|residue[k+i]|(residue[k+a.count+i]<<8),true);
+    }
+   }
+  }
+  await verifyBuffer(exact,info);
+  if(!spec.fromCache)window.PhysicsCompatibility.keepPacked(spec.url,bytes.buffer);
+  return exact;
+ })().catch(async()=>{
+  window.PhysicsCompatibility.keepPacked(spec.url,null);
+  if(signal.aborted)return null;
+  const r=await fetch(new URL(info.url.replace(".glb",".glb.p3"),document.baseURI),{signal});
+  if(!r.ok)return null;
+  return verifyBuffer(await unpackModel(await r.arrayBuffer(),signal),info);
+ }).catch(()=>null);
+ if(spec.fromCache){const exact=await complete;if(!exact)throw Error('Invalid cached stream');return exact;}
+ refinements.set(base,complete);
+ return base;
+}
+async function refine(gltf,complete){
+ const sceneRoot=gltf.scene;
+ levels.set(sceneRoot,'refining');
+ const exact=await complete;
+ if(!exact)throw Error('Missing fine geometry');
+ const parser=gltf.parser,n=new DataView(exact).getUint32(12,true);
+ const attrs=parser.json.accessors;
+ const changed=new Set();
+ for(const mesh of parser.json.meshes)for(const p of mesh.primitives){
+  changed.add(p.attributes.NORMAL);
+  if(/^(Continuous layered Helmholtz winding|Resistive winding)/.test(mesh.name))changed.add(p.attributes.POSITION);
+ }
+ await Promise.all([...changed].filter(i=>i!=null).map(async i=>{
+  const attr=await parser.getDependency('accessor',i),acc=attrs[i];
+  const start=28+n+(parser.json.bufferViews[acc.bufferView].byteOffset||0);
+  attr.array.set(new Float32Array(exact,start,acc.count*3));attr.needsUpdate=true;
+ }));
+ // UV repair can produce an unindexed copy. Synchronize its normals too.
+ const done=new Set();
+ sceneRoot.traverse(o=>{
+  const src=originals.get(o.geometry),g=o.geometry;
+  if(!src||done.has(g))return;
+  done.add(g);originals.delete(g);
+  for(const key of ['normal','position']){
+   const from=src.getAttribute(key),to=g.getAttribute(key);
+   if(!from||!to||from===to)continue;
+   if(src.index&&!g.index){
+    for(let i=0;i<to.count;i++){const k=src.index.getX(i);to.setXYZ(i,from.getX(k),from.getY(k),from.getZ(k))}
+   }else to.array.set(from.array);
+   to.needsUpdate=true;
+  }
+ });
+ levels.set(sceneRoot,'full');
+ if(currentSource===sceneRoot){dirty=true;shadowKey='';}
+}
+const originals=new WeakMap();
+let currentSource,cameraMotionUntil=0;
 async function fetchModel(id,info){
  const warm=window.PhysicsCompatibility?.takeWarm?.(id);
+ let retryPacked=false;
  for(let attempt=0;attempt<2;attempt++){
   const control=(!attempt&&warm)?warm.control:new AbortController();
   pendingFetches.set(id,control);
-  let expired=control.signal.aborted;
+  let expired=control.signal.aborted,streaming=false;
   const timer=setTimeout(()=>{expired=true;control.abort();},60000);
   try{
    const url=new URL(info.url,document.baseURI);
-   if(!attempt)url.pathname+='.p3';
+   if(!attempt||retryPacked)url.pathname+='.p3';
    const response=attempt?await fetch(url.href,{signal:control.signal}):await (warm?.promise||window.PhysicsCompatibility.fetchPacked(url.href,control.signal));
+   const progressive=window.PhysicsCompatibility.streamResponse.get(response);
+   retryPacked=retryPacked||!!progressive;
    if(!response?.ok)throw Error('模型文件载入失败：'+id);
+   const spec=progressive;
+   if(spec&&response.body){
+    let base;
+    try{base=await streamModel(response,spec,info,control.signal)}
+    catch(error){window.PhysicsCompatibility.keepPacked(spec.url,null);throw error}
+    streaming=refinements.has(base);
+    if(streaming)refinements.get(base).finally(()=>clearTimeout(timer));
+    return base;
+   }
    const bytes=await response.arrayBuffer();
    const legacy=window.PhysicsCompatibility.legacyResponses.get(response);
-   const buffer=attempt?bytes:await unpackModel(bytes,control.signal,legacy);
+   const buffer=attempt&&!retryPacked?bytes:await unpackModel(bytes,control.signal,legacy);
    if(buffer.byteLength<12||new DataView(buffer).getUint32(0,true)!==0x46546c67)throw Error('Invalid model');
    await verifyBuffer(buffer,info);
-   if(!attempt&&!legacy&&!response.headers.has('X-Lab-Verified')&&globalThis.crypto?.subtle&&info.sha256)window.PhysicsCompatibility.keepPacked(url.href,bytes);
+   if((!attempt||retryPacked)&&!legacy&&!response.headers.has('X-Lab-Verified')&&globalThis.crypto?.subtle&&info.sha256)window.PhysicsCompatibility.keepPacked(url.href,bytes);
    return buffer;
    }catch(error){
    if((control.signal.aborted&&!expired)||attempt)throw error;
    window.PhysicsCompatibility.keepPacked(info.url.replace('.glb','.glb.p3'),null);
   }
-  finally{clearTimeout(timer);if(pendingFetches.get(id)===control)pendingFetches.delete(id);}
+  finally{if(!streaming)clearTimeout(timer);if(pendingFetches.get(id)===control)pendingFetches.delete(id);}
  }
 }
 async function loadAsset(id){
@@ -332,9 +430,14 @@ async function loadAsset(id){
   // Do not spend CPU on a scene left during download or validation.
   if(!sceneOwned(id))throw new DOMException('Canceled','AbortError');
   const gltf=await new Promise((resolve,reject)=>loader.parse(buffer,'',resolve,reject));
-  const finished=new Map();gltf.scene.traverse(o=>{if(!o.isMesh)return;const n=o.name.toLowerCase().replace(/[ -]+/g,'_'),isotropic=/^(projectile|orbit_particle|conductive_electrode|solid_spherical_test_body|charge_marker)/.test(n),satinStage=/^(machined_foundation|perforated_breadboard|sample_platform)/.test(n),original=[].concat(o.material),mats=original.map(m=>{if(m.transmission)return m.clone();const surface=gallerySurface(n),key=m.uuid+':'+surface+(satinStage?':satin-stage':isotropic?':isotropic':':machined');if(!finished.has(key)){const finalMaterial=finishMetal(m.clone(),isotropic||satinStage);if(satinStage){finalMaterial.roughness=Math.max(.55,finalMaterial.roughness);finalMaterial.normalMap=null;finalMaterial.roughnessMap=null;finalMaterial.anisotropy=0;}finished.set(key,galleryMaterial(finalMaterial,surface,{isotropic}));}return finished.get(key);});o.material=Array.isArray(o.material)?mats:mats[0];for(const m of mats){if((m.normalMap||m.roughnessMap)&&!isotropic)o.geometry=finishGeometry(o.geometry);if(m.transmission){o.geometry.computeBoundingBox();const dimensions=o.geometry.boundingBox.getSize(new T.Vector3());m.thickness=Math.max(.001,Math.min(dimensions.x,dimensions.y,dimensions.z));m.attenuationDistance=6;m.attenuationColor=new T.Color('#e1eee8');m.envMapIntensity=.85;m.depthWrite=true;m.clearcoat=0;const thinVessel=/spherical|borosilicate|evacuated|chamber_(front|top|outer)|bored_inner/.test(n);if(thinVessel){m.transmission=1;m.transparent=false;m.opacity=1;m.ior=1.47;m.roughness=.025;m.envMapIntensity=.68;m.thickness=n.includes('vacuum_beam_bulb')?.008:n.includes('borosilicate')?.020:n.includes('evacuated')?.025:.018;}if(['photoelectric-effect','magnetic-orbit'].includes(id)){m.color.set('#f9fbfa');m.attenuationColor.set('#f2f4f2');m.attenuationDistance=18;m.envMapIntensity=.22;m.roughness=.008;if('specularIntensity'in m)m.specularIntensity=.40;}if(n.includes('pressure_riser'))m.thickness=.006;else if(n.includes('glass_pressure_tube'))m.thickness=.011;else if(n.includes('dielectric')){m.thickness=.34;m.ior=1.49;}else if(n.includes('end_window'))m.thickness=.014;if(id==='magnetic-orbit'&&n.startsWith('spherical_vacuum_beam_bulb')){m.transmission=0;m.transparent=true;m.opacity=.085;m.depthWrite=false;m.roughness=.045;m.metalness=0;m.userData.galleryThinVessel=true;m.color.set('#f5fafb');m.opacity=.045;m.envMapIntensity=.95;m.clearcoat=.65;m.clearcoatRoughness=.07;}if(id==='photoelectric-effect'&&/evacuated|photocell_chamber|borosilicate/.test(n)){m.transmission=0;m.transparent=true;m.opacity=.055;m.depthWrite=false;m.roughness=.07;m.metalness=0;m.userData.galleryThinVessel=true;m.color.set('#eff5f4');m.envMapIntensity=.85;m.clearcoat=.65;m.clearcoatRoughness=.07;}if(id==='photoelectric-effect'&&n.startsWith('sealed_phototube_end_window'))m.userData.galleryThinVessel=true;if(Number.isFinite(o.userData.metrologyOpticalThickness))m.thickness=Math.max(.0001,o.userData.metrologyOpticalThickness);if(/polycarbonate/i.test(m.name))m.ior=1.586;}}
+  const finished=new Map();gltf.scene.traverse(o=>{if(!o.isMesh)return;const n=o.name.toLowerCase().replace(/[ -]+/g,'_'),isotropic=/^(projectile|orbit_particle|conductive_electrode|solid_spherical_test_body|charge_marker)/.test(n),satinStage=/^(machined_foundation|perforated_breadboard|sample_platform)/.test(n),original=[].concat(o.material),mats=original.map(m=>{if(m.transmission)return m.clone();const surface=gallerySurface(n),key=m.uuid+':'+surface+(satinStage?':satin-stage':isotropic?':isotropic':':machined');if(!finished.has(key)){const finalMaterial=finishMetal(m.clone(),isotropic||satinStage);if(satinStage){finalMaterial.roughness=Math.max(.55,finalMaterial.roughness);finalMaterial.normalMap=null;finalMaterial.roughnessMap=null;finalMaterial.anisotropy=0;}finished.set(key,galleryMaterial(finalMaterial,surface,{isotropic}));}return finished.get(key);});o.material=Array.isArray(o.material)?mats:mats[0];for(const m of mats){if((m.normalMap||m.roughnessMap)&&!isotropic){const original=o.geometry;o.geometry=finishGeometry(original);if(original!==o.geometry&&refinements.has(buffer))originals.set(o.geometry,original);}if(m.transmission){o.geometry.computeBoundingBox();const dimensions=o.geometry.boundingBox.getSize(new T.Vector3());m.thickness=Math.max(.001,Math.min(dimensions.x,dimensions.y,dimensions.z));m.attenuationDistance=6;m.attenuationColor=new T.Color('#e1eee8');m.envMapIntensity=.85;m.depthWrite=true;m.clearcoat=0;const thinVessel=/spherical|borosilicate|evacuated|chamber_(front|top|outer)|bored_inner/.test(n);if(thinVessel){m.transmission=1;m.transparent=false;m.opacity=1;m.ior=1.47;m.roughness=.025;m.envMapIntensity=.68;m.thickness=n.includes('vacuum_beam_bulb')?.008:n.includes('borosilicate')?.020:n.includes('evacuated')?.025:.018;}if(['photoelectric-effect','magnetic-orbit'].includes(id)){m.color.set('#f9fbfa');m.attenuationColor.set('#f2f4f2');m.attenuationDistance=18;m.envMapIntensity=.22;m.roughness=.008;if('specularIntensity'in m)m.specularIntensity=.40;}if(n.includes('pressure_riser'))m.thickness=.006;else if(n.includes('glass_pressure_tube'))m.thickness=.011;else if(n.includes('dielectric')){m.thickness=.34;m.ior=1.49;}else if(n.includes('end_window'))m.thickness=.014;if(id==='magnetic-orbit'&&n.startsWith('spherical_vacuum_beam_bulb')){m.transmission=0;m.transparent=true;m.opacity=.085;m.depthWrite=false;m.roughness=.045;m.metalness=0;m.userData.galleryThinVessel=true;m.color.set('#f5fafb');m.opacity=.045;m.envMapIntensity=.95;m.clearcoat=.65;m.clearcoatRoughness=.07;}if(id==='photoelectric-effect'&&/evacuated|photocell_chamber|borosilicate/.test(n)){m.transmission=0;m.transparent=true;m.opacity=.055;m.depthWrite=false;m.roughness=.07;m.metalness=0;m.userData.galleryThinVessel=true;m.color.set('#eff5f4');m.envMapIntensity=.85;m.clearcoat=.65;m.clearcoatRoughness=.07;}if(id==='photoelectric-effect'&&n.startsWith('sealed_phototube_end_window'))m.userData.galleryThinVessel=true;if(Number.isFinite(o.userData.metrologyOpticalThickness))m.thickness=Math.max(.0001,o.userData.metrologyOpticalThickness);if(/polycarbonate/i.test(m.name))m.ior=1.586;}}
    o.castShadow=!mats.some(m=>m.transmission||m.opacity<.65);o.receiveShadow=o.castShadow;
-  });return gltf.scene;
+  });
+  if(refinements.has(buffer)){
+   const complete=refinements.get(buffer);refinements.delete(buffer);
+   refine(gltf,complete).catch(()=>{levels.set(gltf.scene,'limited');if(currentSource===gltf.scene)dirty=true;});
+  }
+  return gltf.scene;
  })();cache.set(id,promise);promise.catch(()=>{if(cache.get(id)===promise)cache.delete(id);});return promise;
 }
 // Keep a smaller decoded set on touch and low-memory devices. Compressed
@@ -552,7 +655,7 @@ async function build(m,p,t,preserve){
  if(!preserve)partSelection=null;const token=++request;ready=false;host.dataset.ready='false';delete host.dataset.error;loadState(preserve?'ready':'loading');setStatus(preserve?'正在更新器件…':'正在载入精细模型…');const prior=homePose?{direction:camera.position.clone().sub(controls.target).normalize(),ratio:camera.position.distanceTo(controls.target)/homePose.position.distanceTo(homePose.target),distance:camera.position.distanceTo(controls.target),viewMode,macro,museumSection:museumExhibit?.section}:null;
  try{
   const source=await loadAsset(m.id);if(token!==request)return;if(!sceneOwned(m.id)){signature='';return;}
-  clear();asset=source.clone(true);asset.traverse(o=>{if(o.material)o.material=Array.isArray(o.material)?o.material.map(m=>finishThinVessel(m.clone(),T)):finishThinVessel(o.material.clone(),T);});scene.add(asset);updateBenchContact(asset);trimAssetCache();dynamic=new T.Group();dynamic.name='physical-field-and-motion';scene.add(dynamic);
+  clear();currentSource=source;asset=source.clone(true);asset.traverse(o=>{if(o.material)o.material=Array.isArray(o.material)?o.material.map(m=>finishThinVessel(m.clone(),T)):finishThinVessel(o.material.clone(),T);});scene.add(asset);updateBenchContact(asset);trimAssetCache();dynamic=new T.Group();dynamic.name='physical-field-and-motion';scene.add(dynamic);
   const displayModel=electricalDisplayModel(m);
   if(m.id==='magnetic-orbit')asset.userData.museumLinearOrbit=true;
   const A=createPrecisionHelpers(dynamic),factories={...createUpperAnimations(A),...createWaveThermalAnimations(A),...createModernAnimations(A)};
@@ -583,8 +686,14 @@ function applyPose(p,t){
  lastTime=t;
  if(animation.timeInvariant)host.dataset.frameTime=String(t);
 }
+let coverRoot,sectionCovers=[];
 function prepareFrameView(){
-  asset?.traverse(o=>{if(o.userData.gallerySectionCover)o.visible=viewMode!=='detail'&&viewMode!=='phenomenon';});camera.layers.enable(1);if(((viewMode==='detail'||(viewMode==='part'&&!partInfo()?.auxiliary))&&currentModel?.chapter<14)||((currentModel?.chapter>=5&&currentModel?.chapter<=8||modelId==='photoelectric-effect')&&viewMode==='overall'&&!museumExhibit?.section))camera.layers.disable(1);
+  if(coverRoot!==asset){
+    coverRoot=asset;sectionCovers=[];
+    asset?.traverse(o=>{if(o.userData.gallerySectionCover)sectionCovers.push(o)});
+  }
+  for(const cover of sectionCovers)cover.visible=viewMode!=='detail'&&viewMode!=='phenomenon';
+  camera.layers.enable(1);if(((viewMode==='detail'||(viewMode==='part'&&!partInfo()?.auxiliary))&&currentModel?.chapter<14)||((currentModel?.chapter>=5&&currentModel?.chapter<=8||modelId==='photoelectric-effect')&&viewMode==='overall'&&!museumExhibit?.section))camera.layers.disable(1);
 }
 // Measure consecutive active frames, never loading time or a background gap.
 // Only the offscreen passes change resolution. Canvas, labels and captures
@@ -675,7 +784,9 @@ function render(m,p,t){
   if(ready&&lastTime!==t&&(now-lastPaint>=14||!Number.isFinite(lastTime))){
    applyPose(p,t);
   }
-  const moving=!!(ready&&(dragging||window.PhysicsStudio?.state.running&&!animation?.timeInvariant)&&!document.querySelector('#modal')?.open);
+  const cameraActive=dragging||now<cameraMotionUntil;
+  const playing=window.PhysicsStudio?.state.running&&!animation?.timeInvariant;
+  const moving=!!(ready&&(cameraActive||playing)&&!document.querySelector('#modal')?.open);
   if(moving!==fastMotion){fastMotion=moving;dirty=true;}
   controls.update();
   if(dirty){
@@ -685,7 +796,7 @@ function render(m,p,t){
    if(motionAO)motionAO.enabled=!moving;
    // Only static apparatus can reuse shadows. Dynamic traces do not cast.
    const key=[modelId,viewMode,museumExhibit?.section,camera.layers.mask].join(':');
-   const staticRig=modelId==='magnetic-orbit'||modelId==='photoelectric-effect';
+   const staticRig=modelId==='magnetic-orbit'||modelId==='photoelectric-effect'||(cameraActive&&!playing);
 
    renderer.shadowMap.autoUpdate=!moving||key!==shadowKey||host.dataset.ready!=='true'||!staticRig;
    if(renderer.shadowMap.autoUpdate)shadowKey=key;
@@ -693,9 +804,10 @@ function render(m,p,t){
    composer.render();positionLabels();
    attr(host,'data-camera-pose',JSON.stringify({position:camera.position.toArray(),target:controls.target.toArray()}));
    if(ready){
+    attr(host,'data-precision',levels.get(currentSource)||'full');
     host.dataset.frameTime=String(lastTime);attr(host,'data-param-hash',paramHash(p));
     if(host.dataset.ready!=='true'){host.dataset.ready='true';host.dataset.contextState='ready';host.dataset.graphicsAPI=renderer.capabilities.isWebGL2===false?'webgl1':'webgl2';host.dataset.runtimeId=RUNTIME_ID;loadState('ready');}
-    setStatus(dynamic?.userData.mechanismStatus||(host.clientWidth<=480?'拖动旋转 · 点编号看标注':'拖动旋转 · 滚轮缩放'));
+    setStatus(levels.get(currentSource)==='limited'?'细节未完整载入，可刷新重试':dynamic?.userData.mechanismStatus||(host.clientWidth<=480?'拖动旋转 · 点编号看标注':'拖动旋转 · 滚轮缩放'));
    }
    dirty=false;lastPaint=now;
   }

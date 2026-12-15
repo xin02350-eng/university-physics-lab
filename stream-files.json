@@ -1,0 +1,26 @@
+{
+  "magnetic-orbit": {
+    "first": 868328,
+    "size": 1660592,
+    "sha256": "1dad39519915909f5e8ea37f292567e9f6fac96a1535ab7b0578178580ee001b",
+    "digest": "08998765e3c49d4f8e6c01e324bd35365ece2eeb27769691b9bbca4bfd68dddd"
+  },
+  "photoelectric-effect": {
+    "first": 639388,
+    "size": 794093,
+    "sha256": "6a05206ee94b29e6fd27cd97c2276d44c926342de384e0410a8dac2c67a04575",
+    "digest": "ab61a1b69aff5262491549737300edf1600f2d1bb75112a511f9514172995185"
+  },
+  "rc-circuit": {
+    "first": 784804,
+    "size": 1058956,
+    "sha256": "16a12c8f73ea12538205e6cf7eef6b7626975931e12107c65a3edd6236826994",
+    "digest": "67a526d4653de45c321bdffe1b8439ad1f67ed06d4aeea675d6f6673cc94996b"
+  },
+  "rotating-coil": {
+    "first": 356386,
+    "size": 503211,
+    "sha256": "15283bde6a361e091ebaf9850eed90d47858383e280e4a661cde220491a35901",
+    "digest": "a916bd51f57a0785f50b40e9da84cee402e8271b5c7ab296c995f6458ee6da2f"
+  }
+}

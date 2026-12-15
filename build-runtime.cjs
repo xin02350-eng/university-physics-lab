@@ -11,7 +11,7 @@ async function bundle(threeRoot,id,file){
  const outputs=await Promise.all([bundle(modern,'187','sculpture.js'),bundle(legacy,'162','sculpture-legacy.js')]);
  const files=require('./entry-files.json');
  const read=f=>fs.readFileSync(path.join(root,f),'utf8');
- const source=['compatibility.js',...files.js].map(read).join('\n;\n');
+ const source=['compatibility.js',...files.js].map(read).join('\n;\n').replace('/*stream-files*/{}',read('stream-files.json'));
  const js=(await esbuild.transform(source,{charset:'utf8',minifyWhitespace:true,minifyIdentifiers:true,target:'es2020',legalComments:'inline'})).code;
  const catalogue=(await esbuild.transform(files.catalogue.map(read).join('\n;\n'),{charset:'utf8',minifyWhitespace:true,minifyIdentifiers:true,target:'es2020',legalComments:'inline'})).code;
  new (require('node:vm').Script)(catalogue);
@@ -28,9 +28,9 @@ async function bundle(threeRoot,id,file){
   const html=read(name)
    .replace(/<!--start-view-->[\s\S]*?<!--end-view-->/,()=>'<!--start-view-->'+require('./build-start.cjs')(read)+'<!--end-view-->')
    .replace(/((?:src|href)=")([\w./-]+\.(?:js|css))(?:\?[^"]*)?("[^>]*>)/g,(_,a,f,b)=>a+f+'?v='+digest(fs.readFileSync(path.join(root,f)))+b)
-   .replace(/window\.PhysicsGraphicsRevision="[^"]*"/,'window.PhysicsGraphicsRevision="48-'+revision+'"');
+   .replace(/window\.PhysicsGraphicsRevision="[^"]*"/,'window.PhysicsGraphicsRevision="49-'+revision+'"');
   fs.writeFileSync(file,html);
  }
- require('./build-offline.cjs')('48-'+revision);
+ require('./build-offline.cjs')('49-'+revision);
  console.log('COMPATIBILITY_BUILD',JSON.stringify({revision,files:outputs.map(o=>({file:o.file,bytes:o.data.length}))}));
 })().catch(e=>{console.error(e.message);process.exitCode=1});
