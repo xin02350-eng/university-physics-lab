@@ -28,3 +28,5 @@ body.presentation .studio-head-actions #presentation{color:#294f3d!important}
  body.presentation[data-coordinate-model="true"] .scene-wrap{height:360px!important;min-height:360px!important;flex:0 0 360px!important}
  body.presentation[data-scene-view="2d"] .scene-wrap{height:430px!important;min-height:430px!important;flex:0 0 430px!important}
 }
+
+#sculpture-host[data-adjusting]::after{content:attr(data-adjusting);position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:15;color:#fff;background:#17382ee8;border-radius:3px;padding:7px 12px;white-space:nowrap;font:13px/1.5 system-ui;pointer-events:none}

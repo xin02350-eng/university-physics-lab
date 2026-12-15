@@ -211,7 +211,7 @@ export function createMuseumExhibit(A,root,model,host,options){
  root.updateMatrixWorld(true);mount(host);apply();
  let controller;
  const onResult=event=>{
-  if(event.detail.modelId===model.id&&document.querySelector('[data-scene-view="2d"].active'))controller.update(event.detail.params,event.detail.result);
+  if(event.detail.modelId===model.id&&(window.PhysicsCompatibility?.adjusting?.()||document.querySelector('[data-scene-view="2d"].active')))controller.update(event.detail.params,event.detail.result);
  };
  controller={
   get section(){return section;},

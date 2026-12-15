@@ -29,15 +29,46 @@ function cancelWarm(){
  if(!warm)return;
  clearTimeout(warm.timer);warm.control.abort();warm=null;
 }
-function warmModel(){
- const id=current()?.model?.id,info=window.PrecisionManifest?.[id];
- if(!info||window.PrecisionAssets?.[id]||document.hidden||current().sceneView!=='3d')return;
- if(warm?.id===id)return;
+function warmModel(id=current()?.model?.id,intent=false){
+ const info=window.PrecisionManifest?.[id];
+ if(!info||window.PrecisionAssets?.[id]||document.hidden||(!intent&&current().sceneView!=='3d'))return;
+ if(warm?.id===id&&!warm.control.signal.aborted)return;
  cancelWarm();
- const control=new AbortController(),timer=setTimeout(()=>control.abort(),60000);
+ const control=new AbortController(),timer=setTimeout(()=>{control.abort();if(warm?.control===control)warm=null;},60000);
  const promise=profile.fetchPacked(info.url.replace('.glb','.glb.p1'),control.signal).catch(()=>null);
  warm={id,control,timer,promise};
 }
+// Prepare one selected file, without activating WebGL or changing the route.
+let intentTimer,intentTarget,intentPage,programHint;
+function stopIntent(){clearTimeout(intentTimer);intentTarget=null;}
+function prepare(event){
+ const target=event.target.closest?.('[data-open],a[href^="#model/"]');
+ if(!target||!target.closest("#app")||target===intentTarget||loading||failed||current()?.page==='model')return;
+ const net=navigator.connection;
+ if(document.hidden||!matchMedia('(hover:hover) and (pointer:fine)').matches||
+    net?.saveData||/2g|3g/.test(net?.effectiveType)||net?.downlink<2||event.pointerType==='touch')return;
+ const id=target.dataset.open||target.hash?.split('/')[1];
+ if(!window.PrecisionManifest?.[id]||!id)return;
+ stopIntent();intentTarget=target;
+ intentTimer=setTimeout(()=>{
+  const page=document.querySelector('#app')?.firstElementChild;
+  if(!page||page===intentPage||!target.isConnected||engine?.hasAsset(id)||loading||current()?.page==='model'||document.hidden)return;
+  if(!(target.matches(':hover')||document.activeElement===target))return;
+  intentPage=page;warmModel(id,true);
+  // A preload only downloads bytes. Capability probing and execution wait for selection.
+  if(!engine&&!programHint&&window.WebGL2RenderingContext&&window.WeakRef&&window.FinalizationRegistry){
+   programHint=document.createElement('link');
+   programHint.rel='preload';programHint.as='script';programHint.fetchPriority='low';
+   programHint.href='sculpture.js?v='+window.PhysicsGraphicsRevision;
+   document.head.append(programHint);
+  }
+ },260);
+}
+for(const name of ['pointerover','focusin'])document.addEventListener(name,prepare);
+for(const name of ['pointerout','focusout'])document.addEventListener(name,e=>{
+ if(intentTarget?.contains(e.target)&&!intentTarget.contains(e.relatedTarget))stopIntent();
+});
+document.addEventListener('visibilitychange',stopIntent);
 profile.takeWarm=id=>{
  if(warm?.id!==id){cancelWarm();return null}
  const task=warm;warm=null;clearTimeout(task.timer);return task;
@@ -76,6 +107,31 @@ function script(runtime,attempt){return new Promise((resolve,reject)=>{
  el.onerror=()=>{clearTimeout(timer);pendingScripts.delete(runtime);reject(new Error('Graphics resource unavailable'));};
  document.head.append(el);
 });}
+// Numerical results stay live during a drag. Commit geometry on release or a short rest.
+let slider=null,waiting=false,quietTimer;
+function commitRange(){
+ clearTimeout(quietTimer);
+ if(!waiting)return;
+ waiting=false;
+ document.querySelector('[data-adjusting]')?.removeAttribute('data-adjusting');
+ const s=current();
+ if(s?.page==='model'&&s.sceneView==='3d'&&!document.hidden&&engine)engine.render(s.model,s.params,s.time);
+}
+function release(){slider=null;commitRange()}
+document.addEventListener('pointerdown',e=>{
+ release();
+ if(e.target.matches('input[type=range][data-museum-param],input[type=range][data-param]'))slider=e.target;
+},true);
+document.addEventListener('input',e=>{
+ if(e.target!==slider||current()?.sceneView!=='3d'||!engine?.ready)return;
+ waiting=true;
+ const host=document.querySelector('#sculpture-host');
+ if(host&&!host.hasAttribute('data-adjusting'))host.dataset.adjusting=window.PhysicsLocale?.locale==='en'?'Release to update the apparatus':'松开滑块更新装置';
+ clearTimeout(quietTimer);quietTimer=setTimeout(commitRange,160);
+},true);
+for(const name of ['pointerup','pointercancel','blur','pagehide'])window.addEventListener(name,release,name!=='blur');
+document.addEventListener('visibilitychange',release);
+profile.adjusting=()=>waiting;
 function ensure(){
  if(engine||loading||failed)return;
  chosen=profile.classify();if(chosen==='2d'){fail();return;}
@@ -89,17 +145,17 @@ function ensure(){
  }})().finally(()=>{loading=null;});
 }
 const bridge={
- render(...args){latest=args;if(document.hidden)return;const h=document.querySelector('#sculpture-host');if(lastHost!==h){lastHost=h;if(noticeState)notice(noticeState);}
-  if(!engine){ensure();return;}engine.render(...args);
+ render(...args){latest=args;if(document.hidden)return;if(waiting&&slider?.isConnected)return;if(waiting)release();const h=document.querySelector('#sculpture-host');if(lastHost!==h){lastHost=h;if(noticeState)notice(noticeState);}
+  if(warm&&warm.id!==args[0].id)cancelWarm();if(!engine){ensure();return;}engine.render(...args);
   if(!engine.available){fail();return;}
   if(h?.dataset.error){preview(false);notice('asset');return;}
   if(!engine.ready&&engine.contextState!=='lost'&&h?.querySelector('.precision-load-state[data-state="loading"]:not([hidden])'))preview(true);
-  if(engine.ready){notice('');preview(false);}
+  if(engine.ready){if(noticeState)notice('');if(h?.querySelector('.graphics-preview'))preview(false);}
  },
  setView(mode){applyView(mode);if(failed)notice('unavailable');if(mode==='3d'){if(failed)twoD();else ensure();}},
- get runtimeId(){return engine?.runtimeId||'pending'},get available(){return failed?false:engine?engine.available:true},get ready(){return !!engine?.ready},get active(){return engine?.active||''},get mechanismCount(){return Object.keys(window.PrecisionManifest||{}).length},get errors(){return errors.concat(engine?.errors||[])},
+ get runtimeId(){return engine?.runtimeId||'pending'},get available(){return failed?false:engine?engine.available:true},get ready(){return !waiting&&!!engine?.ready},get active(){return engine?.active||''},get mechanismCount(){return Object.keys(window.PrecisionManifest||{}).length},get errors(){return errors.concat(engine?.errors||[])},
  get contextState(){return engine?.contextState||'loading'},get lightingState(){return engine?.lightingState||{ready:false}},get frameStats(){return engine?.frameStats||{}},get cameraState(){return engine?.cameraState||{}},get surfaceStats(){return engine?.surfaceStats||{}},get partInspection(){return engine?.partInspection||null},get inspectionTarget(){return engine?.inspectionTarget||null},get sceneTypes(){return Object.fromEntries(Object.entries(window.PrecisionManifest||{}).map(([id,v])=>[id,v.title]))},
- capture(){if(!engine?.ready)throw new Error(t('三维图形尚未就绪，请稍候或使用二维分析'));return engine.capture()},preview(){if(!engine?.ready)throw new Error(t('三维图形尚未就绪，请稍候或使用二维分析'));return engine.preview()},
+ capture(){if(!bridge.ready)throw new Error(t('三维图形尚未就绪，请稍候或使用二维分析'));return engine.capture()},preview(){if(!bridge.ready)throw new Error(t('三维图形尚未就绪，请稍候或使用二维分析'));return engine.preview()},
 };
 for(const name of ['reset','detail','photograph','toggleLabels','refreshLanguage','inspectPart','retry','cancelPendingAssets'])bridge[name]=(...args)=>engine?.[name]?.(...args);
 window.PhysicsSculpture=bridge;
