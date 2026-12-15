@@ -4,7 +4,7 @@
 
 48 个交互模型、144 组范例，包含力学、电磁学、波动、热学及近代物理。支持中文 / English、三维器件、二维分析、范例引导、参数比较与数据导出。
 
-本仓库发布 v39 兼容版本，并保留三维渲染源码和回归检查。数字和图像为模型计算或结构示意，具体假设与适用范围见各实验说明。实验笔记和项目保存在访问者自己的浏览器中。
+本仓库发布 v41 性能优化版本，并保留三维渲染源码和回归检查。数字和图像为模型计算或结构示意，具体假设与适用范围见各实验说明。实验笔记和项目保存在访问者自己的浏览器中。
 
 ## 本地查看
 
@@ -45,6 +45,7 @@ python -m http.server 50870
 
 ```sh
 npx playwright install chromium firefox webkit
+npm run test:packed
 npm run test:browsers
 npm run test:recovery
 npm run test:platform
@@ -54,3 +55,10 @@ npm run test:parity
 ```
 
 默认测试地址为 http://127.0.0.1:50870/，报告写入 test-results/。可通过 PHYSICS_TEST_URL、PHYSICS_REPORT_DIR 修改；已有 Chrome/Edge 可通过 PHYSICS_CHROME_EXECUTABLE、PHYSICS_EDGE_EXECUTABLE 指定。test:parity 对照仓库中的 v38 固定提交，需保留该提交的 Git 历史。
+
+
+## v41 加载与绘制
+
+修改源码后执行 npm run build。入口由 entry-files.json 确定，生成 exhibit.js 和 exhibit.css。渲染器仍在首次打开模型时按需请求。48 份 .glb.p1 为原始器件的无损压缩文件，需以二进制方式提供，不能额外设置 Content-Encoding: gzip。浏览器还原后按原清单校验，校验成功才持久缓存，下载或解码失败可重试原 GLB。修改原始器件时须同步更新精确模型清单中的哈希和版本 URL。
+
+播放时省去屏幕空间环境遮蔽，磁偏转静态装置复用阴影。暂停及导出时使用完整渲染。性能因设备而异。运行 npm run test:packed 可验证全量模型的字节一致性与二次访问缓存。

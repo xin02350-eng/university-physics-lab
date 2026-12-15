@@ -27,6 +27,7 @@ import {finishElectricalExhibit,electricalDisplayModel} from './electrical-exhib
 
 const RUNTIME_ID=String(T.REVISION);
 const cache=new Map(),loader=new GLTFLoader(),TAU=2*Math.PI;
+let motionAO,fastMotion=false;
 let contextLost=false,compatibilityAA;const pendingFetches=new Map();
 function cancelPending(except){for(const [id,c]of pendingFetches)if(id!==except){c.abort();if(id===modelId){request++;signature='';ready=false;}}}
 function sceneOwned(id){const s=window.PhysicsStudio?.state;return !document.hidden&&s?.page==='model'&&s.model?.id===id&&s.sceneView==='3d';}
@@ -219,7 +220,7 @@ function init(target){
   controls.update();dirty=true;
  });
  target.append(canvas);
- const gl1=renderer.capabilities.isWebGL2===false;const rt=new T.WebGLRenderTarget(800,500,{type:T.HalfFloatType,samples:gl1?0:4});composer=new EffectComposer(renderer,rt);composer.setPixelRatio(renderer.getPixelRatio());composer.addPass(new RenderPass(scene,camera));if(!gl1){const ao=new InstrumentAO(scene,camera,800,500);ao.updateGtaoMaterial({radius:.15,thickness:.22,distanceExponent:1.5,samples:16,screenSpaceRadius:false});ao.blendIntensity=.27;composer.addPass(ao);}
+ const gl1=renderer.capabilities.isWebGL2===false;const rt=new T.WebGLRenderTarget(800,500,{type:T.HalfFloatType,samples:gl1?0:4});composer=new EffectComposer(renderer,rt);composer.setPixelRatio(renderer.getPixelRatio());composer.addPass(new RenderPass(scene,camera));if(!gl1){const ao=new InstrumentAO(scene,camera,800,500);ao.updateGtaoMaterial({radius:.15,thickness:.22,distanceExponent:1.5,samples:16,screenSpaceRadius:false});ao.blendIntensity=.27;motionAO=ao;composer.addPass(ao);}
  electronBloom=new UnrealBloomPass(new T.Vector2(800,500),.12,.15,1.8);
  electronBloom.enabled=false;composer.addPass(electronBloom);composer.addPass(new OutputPass());
  if(gl1){compatibilityAA=new ShaderPass(FXAAShader);composer.addPass(compatibilityAA);}
@@ -239,11 +240,42 @@ async function verifyBuffer(buffer,info){
  if(globalThis.crypto?.subtle&&info?.sha256){const hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',buffer))].map(x=>x.toString(16).padStart(2,'0')).join('');if(hash!==info.sha256)throw Error('模型版本校验不一致：'+info.title);}
  return buffer;
 }
+function unpackModel(bytes){
+ const data=gunzipSync(new Uint8Array(bytes)),view=new DataView(data.buffer,data.byteOffset,data.length);
+ const n=view.getUint32(12,true),start=28+n;
+ const json=JSON.parse(new TextDecoder().decode(data.subarray(20,20+n)));
+ const dst=data.slice();
+ for(const v of json.bufferViews){
+  const a=start+(v.byteOffset||0),len=v.byteLength,stride=v.target===34963?2:4;
+  if(a<start||a+len>data.length)throw Error('Invalid model buffer');
+  if(len%stride)continue;
+  let k=a;
+  for(let c=0;c<stride;c++)for(let i=c;i<len;i+=stride)dst[a+i]=data[k++];
+ }
+ return dst.buffer;
+}
 async function fetchModel(id,info){
+ const warm=window.PhysicsCompatibility?.takeWarm?.(id);
  for(let attempt=0;attempt<2;attempt++){
-  const control=new AbortController();pendingFetches.set(id,control);let expired=false;const timer=setTimeout(()=>{expired=true;control.abort();},60000);
-  try{const url=new URL(info.url,document.baseURI);if(attempt)url.searchParams.set('model-retry','1');const response=await fetch(url.href,{signal:control.signal,cache:attempt?'reload':'default'});if(!response.ok){const e=new Error('模型文件载入失败（'+response.status+'）：'+id);e.status=response.status;throw e;}return await verifyBuffer(await response.arrayBuffer(),info);}
-  catch(error){if(control.signal.aborted&&!expired||attempt===1||error.status>=400&&error.status<500&&error.status!==408&&error.status!==429)throw error;}
+  const control=(!attempt&&warm)?warm.control:new AbortController();
+  pendingFetches.set(id,control);
+  let expired=control.signal.aborted;
+  const timer=setTimeout(()=>{expired=true;control.abort();},60000);
+  try{
+   const url=new URL(info.url,document.baseURI);
+   if(!attempt)url.pathname+='.p1';
+   const response=attempt?await fetch(url.href,{signal:control.signal}):await (warm?.promise||window.PhysicsCompatibility.fetchPacked(url.href,control.signal));
+   if(!response?.ok)throw Error('模型文件载入失败：'+id);
+   const bytes=await response.arrayBuffer();
+   const buffer=attempt?bytes:unpackModel(bytes);
+   if(buffer.byteLength<12||new DataView(buffer).getUint32(0,true)!==0x46546c67)throw Error('Invalid model');
+   await verifyBuffer(buffer,info);
+   if(!attempt&&globalThis.crypto?.subtle&&info.sha256)window.PhysicsCompatibility.keepPacked(url.href,bytes);
+   return buffer;
+   }catch(error){
+   if((control.signal.aborted&&!expired)||attempt)throw error;
+   window.PhysicsCompatibility.keepPacked(info.url.replace('.glb','.glb.p1'),null);
+  }
   finally{clearTimeout(timer);if(pendingFetches.get(id)===control)pendingFetches.delete(id);}
  }
 }
@@ -254,7 +286,7 @@ async function loadAsset(id){
   if(entry){const bytes=typeof Uint8Array.fromBase64==='function'?Uint8Array.fromBase64(entry):Uint8Array.from(atob(entry),c=>c.charCodeAt(0));buffer=typeof DecompressionStream==='function'?await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():gunzipSync(bytes).buffer;}
   else{if(!info?.url)throw Error('模型资源清单尚未就绪：'+id);buffer=await fetchModel(id,info);}
   if(buffer.byteLength<12||new DataView(buffer).getUint32(0,true)!==0x46546c67)throw Error('模型文件格式无效：'+id);
-  await verifyBuffer(buffer,info);
+  if(entry)await verifyBuffer(buffer,info);
   const gltf=await new Promise((resolve,reject)=>loader.parse(buffer,'',resolve,reject));
   const finished=new Map();gltf.scene.traverse(o=>{if(!o.isMesh)return;const n=o.name.toLowerCase().replace(/[ -]+/g,'_'),isotropic=/^(projectile|orbit_particle|conductive_electrode|solid_spherical_test_body|charge_marker)/.test(n),satinStage=/^(machined_foundation|perforated_breadboard|sample_platform)/.test(n),original=[].concat(o.material),mats=original.map(m=>{if(m.transmission)return m.clone();const surface=gallerySurface(n),key=m.uuid+':'+surface+(satinStage?':satin-stage':isotropic?':isotropic':':machined');if(!finished.has(key)){const finalMaterial=finishMetal(m.clone(),isotropic||satinStage);if(satinStage){finalMaterial.roughness=Math.max(.55,finalMaterial.roughness);finalMaterial.normalMap=null;finalMaterial.roughnessMap=null;finalMaterial.anisotropy=0;}finished.set(key,galleryMaterial(finalMaterial,surface,{isotropic}));}return finished.get(key);});o.material=Array.isArray(o.material)?mats:mats[0];for(const m of mats){if((m.normalMap||m.roughnessMap)&&!isotropic)o.geometry=finishGeometry(o.geometry);if(m.transmission){o.geometry.computeBoundingBox();const dimensions=o.geometry.boundingBox.getSize(new T.Vector3());m.thickness=Math.max(.001,Math.min(dimensions.x,dimensions.y,dimensions.z));m.attenuationDistance=6;m.attenuationColor=new T.Color('#e1eee8');m.envMapIntensity=.85;m.depthWrite=true;m.clearcoat=0;const thinVessel=/spherical|borosilicate|evacuated|chamber_(front|top|outer)|bored_inner/.test(n);if(thinVessel){m.transmission=1;m.transparent=false;m.opacity=1;m.ior=1.47;m.roughness=.025;m.envMapIntensity=.68;m.thickness=n.includes('vacuum_beam_bulb')?.008:n.includes('borosilicate')?.020:n.includes('evacuated')?.025:.018;}if(['photoelectric-effect','magnetic-orbit'].includes(id)){m.color.set('#f9fbfa');m.attenuationColor.set('#f2f4f2');m.attenuationDistance=18;m.envMapIntensity=.22;m.roughness=.008;if('specularIntensity'in m)m.specularIntensity=.40;}if(n.includes('pressure_riser'))m.thickness=.006;else if(n.includes('glass_pressure_tube'))m.thickness=.011;else if(n.includes('dielectric')){m.thickness=.34;m.ior=1.49;}else if(n.includes('end_window'))m.thickness=.014;if(id==='magnetic-orbit'&&n.startsWith('spherical_vacuum_beam_bulb')){m.transmission=0;m.transparent=true;m.opacity=.085;m.depthWrite=false;m.roughness=.045;m.metalness=0;m.userData.galleryThinVessel=true;m.color.set('#f5fafb');m.opacity=.045;m.envMapIntensity=.95;m.clearcoat=.65;m.clearcoatRoughness=.07;}if(id==='photoelectric-effect'&&/evacuated|photocell_chamber|borosilicate/.test(n)){m.transmission=0;m.transparent=true;m.opacity=.055;m.depthWrite=false;m.roughness=.07;m.metalness=0;m.userData.galleryThinVessel=true;m.color.set('#eff5f4');m.envMapIntensity=.85;m.clearcoat=.65;m.clearcoatRoughness=.07;}if(id==='photoelectric-effect'&&n.startsWith('sealed_phototube_end_window'))m.userData.galleryThinVessel=true;if(Number.isFinite(o.userData.metrologyOpticalThickness))m.thickness=Math.max(.0001,o.userData.metrologyOpticalThickness);if(/polycarbonate/i.test(m.name))m.ior=1.586;}}
    o.castShadow=!mats.some(m=>m.transmission||m.opacity<.65);o.receiveShadow=o.castShadow;
@@ -270,8 +302,9 @@ function clear(){
  if(asset){const mats=new Set();asset.traverse(o=>{if(o.material)for(const m of Array.isArray(o.material)?o.material:[o.material])mats.add(m);});mats.forEach(m=>m.dispose());}
  asset=null;dynamic=null;animation=null;labelElements=[];labelLayer?.remove();labelSvg?.remove();
 }
-function setStatus(text){const el=document.querySelector('#sculpture-status');if(el)el.textContent=text;}
+function setStatus(text){const el=document.querySelector('#sculpture-status');if(el&&el.textContent!==text)el.textContent=text;}
 function loadState(state){
+ if(state==="ready"&&host?.querySelector(".precision-load-state")?.hidden)return;
  if(!host)return;let box=host.querySelector('.precision-load-state');
  if(!box){box=document.createElement('div');box.className='precision-load-state';host.append(box);}
  box.hidden=state==='ready';box.dataset.state=state;
@@ -513,6 +546,8 @@ function updateViewport(){
  return true;
 }
 function syncDisplayedFrame(){
+ if(motionAO)motionAO.enabled=true;
+ if(renderer){renderer.shadowMap.autoUpdate=true;renderer.shadowMap.needsUpdate=true;}
  const live=window.PhysicsStudio?.state,p=live?.model?.id===modelId?live.params:currentParams,t=live?.model?.id===modelId?live.time:currentTime;
  if(!ready||host?.dataset.ready!=='true'||!p||modelId+JSON.stringify(p)!==signature)throw Error('请在模型更新完成后导出图像。');
  if(lastTime!==t)applyPose(p,t);if(!updateViewport())throw Error('请在模型更新完成后导出图像。');asset.updateMatrixWorld(true);dynamic.updateMatrixWorld(true);prepareFrameView();controls.update();composer.render();positionLabels();host.dataset.frameTime=String(t);dirty=false;
@@ -544,12 +579,18 @@ function render(m,p,t){
   if(!updateViewport())return;
   refreshPartPanel();
   const now=performance.now();
-  if(ready&&lastTime!==t&&(now-lastPaint>32||!Number.isFinite(lastTime))){
+  if(ready&&lastTime!==t&&(now-lastPaint>=14||!Number.isFinite(lastTime))){
    applyPose(p,t);
   }
-  prepareFrameView();
+  const moving=!!(ready&&window.PhysicsStudio?.state.running&&!document.querySelector('#modal')?.open&&!animation?.timeInvariant);
+  if(moving!==fastMotion){fastMotion=moving;dirty=true;}
   controls.update();
   if(dirty){
+   prepareFrameView();
+   if(motionAO)motionAO.enabled=!moving;
+   // Only static apparatus can reuse shadows. Dynamic traces do not cast.
+   renderer.shadowMap.autoUpdate=!(moving&&modelId==='magnetic-orbit'&&Number.isFinite(lastTime)&&host.dataset.ready==='true');
+   if(renderer.shadowMap.autoUpdate)renderer.shadowMap.needsUpdate=true;
    composer.render();positionLabels();
    host.dataset.cameraPose=JSON.stringify({position:camera.position.toArray(),target:controls.target.toArray()});
    if(ready){

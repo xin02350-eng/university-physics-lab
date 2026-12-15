@@ -3,7 +3,8 @@
   "version": "39.0.0",
   "private": true,
   "scripts": {
-    "build": "node build-runtime.cjs",
+    "build": "node pack-models.cjs && node build-runtime.cjs",
+    "test:packed": "node tests/test-packed.cjs",
     "test:browsers": "node tests/test-browsers.cjs",
     "test:recovery": "node tests/test-recovery.cjs",
     "test:platform": "node tests/test-platform.cjs",

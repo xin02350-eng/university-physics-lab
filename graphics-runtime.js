@@ -6,7 +6,43 @@ const errors=[],t=s=>window.PhysicsLocale?.t(s)??s;
 const pendingScripts=new Set();
 function current(){return window.PhysicsStudio?.state;}
 function isCurrent(){const s=current();return s?.page==='model'&&s.model?.id===latest?.[0]?.id;}
-function applyView(mode){const h=document.querySelector('#sculpture-host'),c=document.querySelector('#scene');if(h)h.hidden=mode==='2d';if(c)c.style.visibility=mode==='2d'?'visible':'hidden';if(mode==='2d')engine?.cancelPendingAssets?.(null);engine?.setView(mode);}
+let warm;
+// Exact, content-addressed compressed files only. Storage denial is harmless.
+const storeName='physics-models-p1';
+profile.fetchPacked=async(url,signal)=>{
+ let cached;
+ try{cached=await (await caches.open(storeName)).match(url)}catch{}
+ if(signal.aborted)throw new DOMException('Canceled','AbortError');
+ return cached||fetch(url,{signal});
+};
+profile.keepPacked=async(url,bytes)=>{
+ try{
+  const cache=await caches.open(storeName);
+  if(bytes){
+   if(!await cache.match(url))await cache.put(url,new Response(bytes));
+   const keys=await cache.keys();
+   for(const key of keys.slice(0,Math.max(0,keys.length-48)))await cache.delete(key);
+  }else await cache.delete(url);
+ }catch{}
+};
+function cancelWarm(){
+ if(!warm)return;
+ clearTimeout(warm.timer);warm.control.abort();warm=null;
+}
+function warmModel(){
+ const id=current()?.model?.id,info=window.PrecisionManifest?.[id];
+ if(!info||window.PrecisionAssets?.[id]||document.hidden||current().sceneView!=='3d')return;
+ if(warm?.id===id)return;
+ cancelWarm();
+ const control=new AbortController(),timer=setTimeout(()=>control.abort(),60000);
+ const promise=profile.fetchPacked(info.url.replace('.glb','.glb.p1'),control.signal).catch(()=>null);
+ warm={id,control,timer,promise};
+}
+profile.takeWarm=id=>{
+ if(warm?.id!==id){cancelWarm();return null}
+ const task=warm;warm=null;clearTimeout(task.timer);return task;
+};
+function applyView(mode){if(mode==='2d')cancelWarm();const h=document.querySelector('#sculpture-host'),c=document.querySelector('#scene');if(h)h.hidden=mode==='2d';if(c)c.style.visibility=mode==='2d'?'visible':'hidden';if(mode==='2d')engine?.cancelPendingAssets?.(null);engine?.setView(mode);}
 function twoD(){queueMicrotask(()=>{if(current()?.page==='model')document.querySelector('[data-scene-view="2d"]')?.click();});}
 function notice(state,force=false){
  const panel=document.querySelector('.scene-panel');if(!panel)return;
@@ -25,11 +61,13 @@ function preview(show){
  const h=document.querySelector('#sculpture-host');if(!h)return;
  let box=h.querySelector('.graphics-preview');
  if(!show){box?.remove();return;}
- if(box)return;
- box=document.createElement('div');box.className='graphics-preview';box.dataset.languageIgnore='';const image=document.createElement('img'),s=current();image.src='assets/exhibit-gallery/'+s.model.id+'-p'+s.preset+'.webp';image.alt=t('器件结构预览');
+ const key=current().model.id+'-p'+current().preset;
+ if(box?.dataset.key===key)return;
+ box?.remove();
+ box=document.createElement('div');box.dataset.key=key;box.className='graphics-preview';box.dataset.languageIgnore='';const image=document.createElement('img'),s=current();image.src='assets/exhibit-gallery/'+s.model.id+'-p'+s.preset+'.webp';image.alt=t('器件结构预览');
  const text=document.createElement('p');text.textContent=t('正在载入交互三维，实验参数已准备好');const button=document.createElement('button');button.type='button';button.textContent=t('先看二维分析');button.onclick=twoD;box.append(image,text,button);h.append(box);
 }
-function fail(reason){failed=true;profile.mode='2d';preview(false);notice(reason||'unavailable');twoD();}
+function fail(reason){cancelWarm();failed=true;profile.mode='2d';preview(false);notice(reason||'unavailable');twoD();}
 function script(runtime,attempt){return new Promise((resolve,reject)=>{
  const el=document.createElement('script'),url=new URL(runtime==='187'?'sculpture.js':'sculpture-legacy.js',document.baseURI);url.searchParams.set('v',window.PhysicsGraphicsRevision||'39');if(attempt)url.searchParams.set('graphics-retry',String(attempt));el.src=url.href;el.async=true;
  pendingScripts.add(runtime);
@@ -44,9 +82,9 @@ function ensure(){
  if(engines[chosen]){engine=engines[chosen];return;}
  // A delayed or partially executed script must never run for a second time.
  if(pendingScripts.has(chosen)||window.PhysicsRendererExecution?.[chosen]){fail();return;}
- preview(true);
+ preview(true);warmModel();
  loading=(async()=>{for(let attempt=0;attempt<2;attempt++){
-  try{engine=await script(chosen,attempt);failed=false;profile.mode=chosen;preview(false);if(isCurrent()&&current().sceneView==='3d'&&!document.hidden)engine.render(...latest);return;}
+  try{engine=await script(chosen,attempt);failed=false;profile.mode=chosen;if(isCurrent()&&current().sceneView==='3d'&&!document.hidden)engine.render(...latest);return;}
   catch(error){if(error.pending||window.PhysicsRendererExecution?.[chosen]||attempt===1){errors.push({stage:'graphics-loading',runtime:chosen,message:error.message});fail();return;}}
  }})().finally(()=>{loading=null;});
 }
@@ -54,7 +92,8 @@ const bridge={
  render(...args){latest=args;if(document.hidden)return;const h=document.querySelector('#sculpture-host');if(lastHost!==h){lastHost=h;if(noticeState)notice(noticeState);}
   if(!engine){ensure();return;}engine.render(...args);
   if(!engine.available){fail();return;}
-  if(h?.dataset.error){notice('asset');return;}
+  if(h?.dataset.error){preview(false);notice('asset');return;}
+  if(!engine.ready&&engine.contextState!=='lost'&&h?.querySelector('.precision-load-state[data-state="loading"]:not([hidden])'))preview(true);
   if(engine.ready){notice('');preview(false);}
  },
  setView(mode){applyView(mode);if(failed)notice('unavailable');if(mode==='3d'){if(failed)twoD();else ensure();}},
@@ -64,9 +103,9 @@ const bridge={
 };
 for(const name of ['reset','detail','photograph','toggleLabels','refreshLanguage','inspectPart','retry','cancelPendingAssets'])bridge[name]=(...args)=>engine?.[name]?.(...args);
 window.PhysicsSculpture=bridge;
-document.addEventListener('physics-studio:graphics',event=>{if(event.detail.runtimeId!==bridge.runtimeId)return;if(event.detail.state==='lost')notice('lost');});
+document.addEventListener('physics-studio:graphics',event=>{if(event.detail.runtimeId!==bridge.runtimeId)return;if(event.detail.state==='lost'){preview(false);notice('lost');}});
 document.addEventListener('physics-studio:language',()=>{if(noticeState)notice(noticeState,true);});
-function suspend(){if(!current()||current().page!=='model'||document.hidden)engine?.cancelPendingAssets?.(null);}
+function suspend(){if(document.hidden||current()?.page!=='model'||current()?.model?.id!==warm?.id)cancelWarm();if(!current()||current().page!=='model'||document.hidden)engine?.cancelPendingAssets?.(null);}
 window.addEventListener('hashchange',()=>setTimeout(suspend,0));document.addEventListener('visibilitychange',suspend);window.addEventListener('pagehide',suspend);
 window.addEventListener('pageshow',event=>{if(event.persisted&&engine){engine.refreshLanguage();}});
 })();
