@@ -308,7 +308,10 @@ async function loadAsset(id){
   });return gltf.scene;
  })();cache.set(id,promise);promise.catch(()=>{if(cache.get(id)===promise)cache.delete(id);});return promise;
 }
-function trimAssetCache(){while(cache.size>6){const key=[...cache.keys()].find(k=>k!==modelId);if(!key)break;const old=cache.get(key);cache.delete(key);old.then(root=>{const gs=new Set(),ms=new Set();root.traverse(o=>{if(o.geometry)gs.add(o.geometry);if(o.material)for(const m of[].concat(o.material))ms.add(m);});gs.forEach(g=>g.dispose());ms.forEach(m=>m.dispose());}).catch(()=>{});}}
+// Keep a smaller decoded set on touch and low-memory devices. Compressed
+// files remain in the verified disk cache when the browser allows storage.
+const decodedLimit=(navigator.deviceMemory<=4||window.matchMedia?.('(pointer:coarse)').matches)?3:6;
+function trimAssetCache(){while(cache.size>decodedLimit){const key=[...cache.keys()].find(k=>k!==modelId);if(!key)break;const old=cache.get(key);cache.delete(key);old.then(root=>{const gs=new Set(),ms=new Set();root.traverse(o=>{if(o.geometry)gs.add(o.geometry);if(o.material)for(const m of[].concat(o.material))ms.add(m);});gs.forEach(g=>g.dispose());ms.forEach(m=>m.dispose());}).catch(()=>{});}}
 function clear(){
  museumExhibit?.dispose(!MUSEUM_IDS.has(modelId));museumExhibit=null;
  inspectElectrons(false);

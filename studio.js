@@ -30,15 +30,32 @@
  function drawModel(canvas,m,p,t){if(!canvas||!m)return;const c=canvasSize(canvas);if(!c)return;const {ctx,w,h}=c;ctx.clearRect(0,0,w,h);ctx.fillStyle='#10171b';ctx.fillRect(0,0,w,h);ctx.save();try{const notes=m.draw(ctx,w,h,p,t);window.PhysicsSceneAnnotations?.update(canvas,notes);}catch(e){ctx.restore();ctx.fillStyle='#ddb6a0';ctx.font='12px Segoe UI';ctx.fillText('场景绘制异常，请调整参数或重置',18,35);console.error(m.id,e);return;}ctx.restore();}
  function hydrateIcons(root=document){$$('[data-icon]',root).forEach(e=>e.innerHTML=ico(e.dataset.icon));}
  function updateNavigation(){ $$('.nav-button').forEach(e=>e.classList.toggle('active',e.dataset.page===state.page));$$('[data-chapter]').forEach(e=>e.classList.toggle('active',state.page==='library'&&Number(state.filter)===Number(e.dataset.chapter)));$('#crumb').textContent=state.page==='home'?'探索':state.page==='library'?'模型库':state.page==='projects'?'项目':state.model?.title||'实验';$('#sidebar').classList.remove('open');$('#menu-button').setAttribute('aria-expanded','false');$('#sidebar').inert=getComputedStyle($('#sidebar')).transform!=='none'&&!$('#sidebar').classList.contains('open'); }
- function go(page,filter='all'){if(page==='home'||page==='projects')catalogReturn=null;state.page=page;state.filter=filter;state.presentation=false;document.body.classList.remove('presentation');location.hash=page==='library'&&filter!=='all'?`library/${filter}`:page;render();}
- function openModel(id,preset=0,project=null,writeHash=true){const m=models.find(x=>x.id===id);if(!m){notify('未找到这个模型');return;}if(state.page==='library')catalogReturn={filter:state.filter,query:state.query,scroll:window.scrollY,id};
+ function go(page,filter='all'){if(page==='home'||page==='projects')catalogReturn=null;state.page=page;state.filter=filter;state.presentation=false;document.body.classList.remove('presentation');const before=renderId;location.hash=page==='library'&&filter!=='all'?`library/${filter}`:page;if(renderId===before)render();}
+ function openModel(id,preset=0,project=null,writeHash=true){const m=models.find(x=>x.id===id);if(!m){notify('未找到这个模型');return;}if(state.page==='library')catalogReturn={filter:state.filter,query:state.query,scroll:window.scrollY,id,
+    page:document.querySelector('.collection-page'),layout:catalogLayout,locale:document.documentElement.lang};
  state.model=m;state.preset=Math.min(Math.max(preset,0),m.presets.length-1);state.params=sanitize(m,project?.params||m.presets[state.preset].values);const savedTime=Number.isFinite(project?.time)&&project.time>=0?project.time:0;mechanismEndTime=window.PhysicsMechanisms?.horizon(m,state.params)??Infinity;state.time=Math.min(savedTime,mechanismEndTime);state.running=!window.PhysicsCompatibility?.reducedMotion&&state.time<mechanismEndTime;const timeClamped=Number.isFinite(project?.time)&&project.time>state.time;state.speed=1;state.tab='curves';state.comparison=null;state.scan=null;state.fit=null;state.name=project?.name||m.title;state.note=project?.note||'';state.page='model';state.lastCompute=0;const target=state.preset ? `model/${id}/preset/${state.preset}` : `model/${id}`;
  if(writeHash&&location.hash.slice(1)!==target)location.hash=target;
  render();if(timeClamped)notify('项目已载入，时间已定位到演示区间末帧');}
- function render(){renderId++;lastPlot=null;
-  if(state.page!=='model'){state.presentation=false;document.body.classList.remove('presentation','precision-params-open');}
+ function render(){previewWatcher?.disconnect();previewWatcher=null;renderId++;lastPlot=null;
+  if(state.page!=='model'){delete document.body.dataset.sceneView;delete document.body.dataset.coordinateModel;state.presentation=false;document.body.classList.remove('presentation','precision-params-open');}
   document.body.dataset.page=state.page;updateNavigation();if(state.page==='home')renderHome();else if(state.page==='library')renderLibrary();else if(state.page==='projects')renderProjects();else renderStudio();hydrateIcons($('#app'));requestAnimationFrame(drawPreviews);window.scrollTo({top:0,behavior:'instant'});}
- function card(m,index=0){return `<button class="model-card" data-open="${esc(m.id)}"><div class="card-preview">${window.PhysicsPreviews?.[m.id]?`<img class="spatial-preview" src="${window.PhysicsPreviews[m.id]}" alt="" loading="${index<3?'eager':'lazy'}">`:`<canvas data-preview="${esc(m.id)}" aria-hidden="true"></canvas>`}<span class="card-badge">${m.chapter<9?'VOL. I':'VOL. II'} / ${String(m.chapter).padStart(2,'0')}</span><span class="card-play">${ico('play')}</span></div><div class="card-info"><h3>${esc(m.title)}${ico('arrow')}</h3><p>${esc(m.description)}</p><div class="card-meta"><span>${esc(chapters[m.chapter])}</span><b>${m.presets.length} 个上手范例</b></div></div></button>`;}
+ let previewWatcher=null;
+ function observePreviews(root){
+  const images=root.querySelectorAll('img[data-preview-src]');
+  function start(img){
+   img.src=img.dataset.previewSrc;
+   delete img.dataset.previewSrc;
+  }
+  if(!window.IntersectionObserver){images.forEach(start);return;}
+  if(!previewWatcher)previewWatcher=new IntersectionObserver((entries,observer)=>{
+   for(const {target,isIntersecting} of entries){
+    if(!isIntersecting||!target.isConnected||!target.dataset.previewSrc)continue;
+    observer.unobserve(target);start(target);
+   }
+  },{rootMargin:'320px 0px'});
+  images.forEach(img=>previewWatcher.observe(img));
+ }
+ function card(m,index=0){return `<button class="model-card" data-open="${esc(m.id)}"><div class="card-preview">${window.PhysicsPreviews?.[m.id]?`<img class="spatial-preview" decoding="async" ${index<3?'src':'data-preview-src'}="${window.PhysicsPreviews[m.id]}" alt="" loading="${index<3?'eager':'lazy'}">`:`<canvas data-preview="${esc(m.id)}" aria-hidden="true"></canvas>`}<span class="card-badge">${m.chapter<9?'VOL. I':'VOL. II'} / ${String(m.chapter).padStart(2,'0')}</span><span class="card-play">${ico('play')}</span></div><div class="card-info"><h3>${esc(m.title)}${ico('arrow')}</h3><p>${esc(m.description)}</p><div class="card-meta"><span>${esc(chapters[m.chapter])}</span><b>${m.presets.length} 个上手范例</b></div></div></button>`;}
  function chapterTile(ch){const count=models.filter(m=>m.chapter===ch).length;return `<button class="chapter-tile" data-chapter="${ch}"><strong>${String(ch).padStart(2,'0')}</strong><span><b>${esc(chapters[ch])}</b><small>${count} 个交互模型 · ${count*3} 个范例</small></span>${ico('arrow')}</button>`;}
  function featured(){const ids=['venturi-flow','standing-wave','nuclear-binding'];return ids.map(id=>models.find(m=>m.id===id)).filter(Boolean).concat(models.slice(0,3)).filter((m,i,a)=>a.findIndex(x=>x.id===m.id)===i).slice(0,3);}
  function pressLinks(){
@@ -122,6 +139,12 @@
 
  }
  function renderLibrary(){
+  const saved=catalogReturn;catalogReturn=null;
+  if(saved?.page&&saved.filter===state.filter&&saved.query===state.query&&saved.layout===catalogLayout&&saved.locale===document.documentElement.lang){
+   $('#app').replaceChildren(saved.page);
+   observePreviews(saved.page);
+   return;
+  }
   const titles={all:'物理实验展廊', upper:'上册 · 力学与电磁学', lower:'下册 · 波、热与近代物理'};
   const heading=titles[state.filter]||chapters[Number(state.filter)];
   const volumes=[['all','全部'],['upper','上册'],['lower','下册']];
@@ -148,16 +171,18 @@
   updateLibraryCards();
  }
  const searchText=text=>String(text??'').normalize('NFKC').toLowerCase().trim();
+ const indexedModels=new Map();
  function matchedModels(query,filter='all'){
   const terms=searchText(query).split(/\s+/).filter(Boolean);
   return models.flatMap(model=>{
    const inVolume=filter==='upper'&&model.chapter<=8||filter==='lower'&&model.chapter>=9;
    if(filter!=='all'&&!inVolume&&model.chapter!==Number(filter))return [];
-   const summary=searchText([model.id,model.title,model.subtitle,model.description,model.explanation,model.formula,chapters[model.chapter],window.PhysicsLocale?.searchText(model.id)].join(' '));
-   const matches=model.presets.map((p,index)=>{
-    const text=summary+' '+searchText([p.name,p.description,window.PhysicsEnglish?.[p.name],window.PhysicsEnglish?.[p.description]].join(' '));
-    return terms.every(term=>text.includes(term))?index:-1;
-   }).filter(index=>index>=0);
+   if(!terms.length)return [{model,matches:model.presets.map((_,i)=>i)}];
+   if(!indexedModels.has(model)){
+    const summary=searchText([model.id,model.title,model.subtitle,model.description,model.explanation,model.formula,chapters[model.chapter],window.PhysicsLocale?.searchText(model.id)].join(' '));
+    indexedModels.set(model,model.presets.map(p=>summary+' '+searchText([p.name,p.description,window.PhysicsEnglish?.[p.name],window.PhysicsEnglish?.[p.description]].join(' '))));
+   }
+   const matches=indexedModels.get(model).flatMap((text,i)=>terms.every(term=>text.includes(term))?[i]:[]);
    return matches.length?[{model,matches}]:[];
   });
  }
@@ -172,16 +197,43 @@
   $$('[data-catalog-layout]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.catalogLayout===catalogLayout)));
   const target=$('#library-cards');
   target.classList.toggle('example-list',catalogLayout==='examples');
-  if(!results.length){
-   target.innerHTML='<div class="empty"><h2>没有匹配的实验</h2><button class="btn" id="clear-catalog">查看全部实验</button></div>';
-   $('#clear-catalog').onclick=()=>{state.query='';go('library','all');};
-  }else if(catalogLayout==='examples'){
-   target.innerHTML=results.map(({model,matches})=>`<article class="catalog-row">
+  // Cache only the current catalogue's rows. Search results keep their DOM,
+  // decoded images and keyboard targets when adjacent matches change.
+  const pool=target.rowPool||(target.rowPool=new Map());
+  const row=(key,make)=>{
+   if(!pool.has(key)){
+    const template=document.createElement('template');template.innerHTML=make();
+    pool.set(key,template.content.firstElementChild);
+   }
+   return pool.get(key);
+  };
+  const wanted=results.map(({model,matches},index)=>row(catalogLayout+':'+model.id+':'+matches.join(','),()=>{
+   const links=()=>matches.map(i=>presetEntry(model,i)).join('');
+   if(catalogLayout==='examples')return `<article class="catalog-row">
      <div><small>第 ${model.chapter} 章 · ${esc(chapters[model.chapter])}</small><h2><button data-open="${model.id}">${esc(model.title)}</button></h2></div>
-     <div class="catalog-examples">${matches.map(i=>presetEntry(model,i)).join('')}</div></article>`).join('');
-  }else{
-   target.innerHTML=results.map(({model,matches},index)=>matches.length===model.presets.length?card(model,index):`<article class="catalog-match">${card(model,index)}<div class="catalog-examples">${matches.map(i=>presetEntry(model,i)).join('')}</div></article>`).join('');
-   requestAnimationFrame(drawPreviews);
+     <div class="catalog-examples">${links()}</div></article>`;
+   return matches.length===model.presets.length?card(model,index):`<article class="catalog-match">${card(model,index)}<div class="catalog-examples">${links()}</div></article>`;
+  }));
+  if(!wanted.length)wanted.push(row('empty',()=>'<div class="empty"><h2>没有匹配的实验</h2><button class="btn" id="clear-catalog">查看全部实验</button></div>'));
+  const keep=new Set(wanted);
+  for(const node of Array.from(target.children))if(!keep.has(node)){
+   for(const img of node.querySelectorAll('[data-preview-src]'))previewWatcher?.unobserve(img);
+   node.remove();
+  }
+  let next=target.firstElementChild;
+  for(const node of wanted){
+   if(next===node)next=next.nextElementSibling;
+   else target.insertBefore(node,next);
+  }
+  // Keep the displayed rows and a bounded set of recent searches.
+  if(pool.size>96)for(const [key,node] of pool){
+   if(!keep.has(node))pool.delete(key);
+   if(pool.size<=96)break;
+  }
+  if(!results.length)$('#clear-catalog').onclick=()=>{state.query='';go('library','all');};
+  if(catalogLayout==='cards'){
+   observePreviews(target);
+   if(target.querySelector('canvas[data-preview]'))requestAnimationFrame(drawPreviews);
   }
  }
  function drawPreviews(){ $$('canvas[data-preview]').forEach(c=>{const m=models.find(x=>x.id===c.dataset.preview),target=canvasSize(c);if(!m||!target)return;const off=document.createElement('canvas');off.width=660;off.height=380;const ctx=off.getContext('2d');ctx.fillStyle='#10171b';ctx.fillRect(0,0,660,380);ctx.save();try{m.draw(ctx,660,380,defaults(m),.7);}catch(e){console.error(m.id,e);}ctx.restore();target.ctx.fillStyle='#10171b';target.ctx.fillRect(0,0,target.w,target.h);target.ctx.drawImage(off,0,59,660,270,0,0,target.w,target.h);}); }
@@ -235,7 +287,7 @@
    document.body.classList.remove('precision-params-open');$('#precision-params')?.setAttribute('aria-expanded','false');target=$('#metrics');
   }else{
    document.body.classList.remove('precision-params-open');$('#precision-params')?.setAttribute('aria-expanded','false');
-   if(area==='v'&&state.sceneView!=='2d')$('[data-scene-view="2d"]').click();
+   if(area==='v'&&state.sceneView!=='2d')$('button[data-scene-view="2d"]').click();
    if(state.sceneView==='3d'){
     const host=$('#sculpture-host'),modelId=state.model.id,preset=state.preset;
     const reveal=()=>{const section=$('[data-section="true"]');if(section&&section.getAttribute('aria-pressed')!=='true')section.click();else if(!section&&$('#precision-phenomenon')?.getAttribute('aria-pressed')!=='true')$('#precision-phenomenon')?.click();};
@@ -282,16 +334,17 @@
    state.query=previous?.query||'';
    go('library',previous?.filter||'all');
    if(previous)requestAnimationFrame(()=>{
-    document.querySelector(`#library-cards [data-open="${previous.id}"]`)?.focus({preventScroll:true});
+    const card=document.querySelector(`#library-cards [data-open="${previous.id}"]`);
+    if(card){card.dataset.returnFocus='true';card.focus({preventScroll:true});delete card.dataset.returnFocus;}
     window.scrollTo({top:previous.scroll,behavior:'instant'});
    });
   };
-  state.sceneView='3d';document.body.dataset.sceneView='3d';document.body.dataset.coordinateModel=String(['matter-wave-uncertainty','infinite-well','quantum-tunneling','lorentz-spacetime','relativistic-energy'].includes(state.model.id));$$('[data-scene-view]').forEach(e=>e.onclick=()=>{state.sceneView=e.dataset.sceneView;document.body.dataset.sceneView=state.sceneView;window.PhysicsSculpture?.setView(state.sceneView);$$('[data-scene-view]').forEach(b=>{b.classList.toggle('active',b===e);b.setAttribute('aria-pressed',String(b===e));});$('.spatial-toolbar').dataset.mode=state.sceneView;window.PhysicsSceneAnnotations?.setVisible(state.sceneView==='2d');$('#sculpture-kind').hidden=state.sceneView==='2d';if(state.sceneView==='2d')drawModel($('#scene'),state.model,state.params,state.time);});$('#reset-camera').onclick=()=>window.PhysicsSculpture?.reset(); $('#play-toggle').onclick=()=>{const restart=!state.running&&Number.isFinite(mechanismEndTime)&&state.time>=mechanismEndTime;if(restart)state.time=0;state.running=!state.running;syncPlay();if(restart||!state.running)refreshResult(true);};$('#step-button').onclick=()=>{state.running=false;if(state.time<mechanismEndTime)state.time=Math.min(mechanismEndTime,state.time+.02*(state.model.timeScale||1));syncPlay();refreshResult(true);};$('#reset-time').onclick=()=>{state.time=0;refreshResult(true);};$('#speed').onchange=e=>state.speed=Number(e.target.value);$('#preset-select').onchange=e=>{state.preset=Number(e.target.value);resetParams();};$('#reset-params').onclick=resetParams;$('#capture-comparison').onclick=captureComparison;if($('#compare-orbits'))$('#compare-orbits').onclick=()=>{
+  state.sceneView='3d';document.body.dataset.sceneView='3d';document.body.dataset.coordinateModel=String(['matter-wave-uncertainty','infinite-well','quantum-tunneling','lorentz-spacetime','relativistic-energy'].includes(state.model.id));$$('button[data-scene-view]').forEach(e=>e.onclick=()=>{state.sceneView=e.dataset.sceneView;document.body.dataset.sceneView=state.sceneView;window.PhysicsSculpture?.setView(state.sceneView);$$('button[data-scene-view]').forEach(b=>{b.classList.toggle('active',b===e);b.setAttribute('aria-pressed',String(b===e));});$('.spatial-toolbar').dataset.mode=state.sceneView;window.PhysicsSceneAnnotations?.setVisible(state.sceneView==='2d');$('#sculpture-kind').hidden=state.sceneView==='2d';if(state.sceneView==='2d')drawModel($('#scene'),state.model,state.params,state.time);});$('#reset-camera').onclick=()=>window.PhysicsSculpture?.reset(); $('#play-toggle').onclick=()=>{const restart=!state.running&&Number.isFinite(mechanismEndTime)&&state.time>=mechanismEndTime;if(restart)state.time=0;state.running=!state.running;syncPlay();if(restart||!state.running)refreshResult(true);};$('#step-button').onclick=()=>{state.running=false;if(state.time<mechanismEndTime)state.time=Math.min(mechanismEndTime,state.time+.02*(state.model.timeScale||1));syncPlay();refreshResult(true);};$('#reset-time').onclick=()=>{state.time=0;refreshResult(true);};$('#speed').onchange=e=>state.speed=Number(e.target.value);$('#preset-select').onchange=e=>{state.preset=Number(e.target.value);resetParams();};$('#reset-params').onclick=resetParams;$('#capture-comparison').onclick=captureComparison;if($('#compare-orbits'))$('#compare-orbits').onclick=()=>{
     showModal('轨道对照','<section id="orbit-demo" data-language-ignore aria-labelledby="orbit-question"></section>');
     $('#modal').classList.add('orbit-dialog');
     $('#modal').addEventListener('close',()=>{$('#modal').classList.remove('orbit-dialog');$('#orbit-demo')?.remove()},{once:true});
     mountOrbit();
-  };$('#mechanism-open').onclick=()=>{showModal('模型机理 · '+state.model.title,'<div class="theory"><div class="formula-block">'+esc(state.model.formula)+'</div>'+mechanismHTML(state.model)+'<h3>适用条件</h3><ul>'+state.model.assumptions.map(a=>'<li>'+esc(a)+'</li>').join('')+'</ul><h3>操作验证</h3><ol>'+state.model.presets[state.preset].steps.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol><p>'+esc(state.model.presets[state.preset].insight)+'</p></div>');};$('#save-project').onclick=saveDialog;$('#export-menu').onclick=exportDialog;$('#presentation').onclick=()=>{const entering=!state.presentation;if(entering)state.presentationScroll=window.scrollY;state.presentation=entering;document.body.classList.toggle('presentation',entering);document.body.classList.remove('precision-params-open');$('#precision-params')?.setAttribute('aria-expanded','false');$('#presentation').innerHTML=ico('expand')+(entering?'退出演示':'演示模式');requestAnimationFrame(()=>{window.scrollTo({top:entering?0:state.presentationScroll,behavior:'instant'});drawChart();drawModel($('#scene'),state.model,state.params,state.time);});};$('#parameter-controls').addEventListener('input',paramInput);$('#parameter-controls').addEventListener('change',paramChange);if(window.PhysicsCompatibility?.mode==='2d')$('[data-scene-view="2d"]').click(); }
+  };$('#mechanism-open').onclick=()=>{showModal('模型机理 · '+state.model.title,'<div class="theory"><div class="formula-block">'+esc(state.model.formula)+'</div>'+mechanismHTML(state.model)+'<h3>适用条件</h3><ul>'+state.model.assumptions.map(a=>'<li>'+esc(a)+'</li>').join('')+'</ul><h3>操作验证</h3><ol>'+state.model.presets[state.preset].steps.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol><p>'+esc(state.model.presets[state.preset].insight)+'</p></div>');};$('#save-project').onclick=saveDialog;$('#export-menu').onclick=exportDialog;$('#presentation').onclick=()=>{const entering=!state.presentation;if(entering)state.presentationScroll=window.scrollY;state.presentation=entering;document.body.classList.toggle('presentation',entering);document.body.classList.remove('precision-params-open');$('#precision-params')?.setAttribute('aria-expanded','false');$('#presentation').innerHTML=ico('expand')+(entering?'退出演示':'演示模式');requestAnimationFrame(()=>{window.scrollTo({top:entering?0:state.presentationScroll,behavior:'instant'});drawChart();drawModel($('#scene'),state.model,state.params,state.time);});};$('#parameter-controls').addEventListener('input',paramInput);$('#parameter-controls').addEventListener('change',paramChange);if(window.PhysicsCompatibility?.mode==='2d')$('button[data-scene-view="2d"]').click(); }
  function syncPlay(){const el=$('#play-toggle');if(el){el.innerHTML=ico(state.running?'pause':'play');el.setAttribute('aria-label',state.running?'暂停':'运行');}}
  function resetParams(){const m=state.model;history.replaceState(history.state,'',state.preset?`#model/${m.id}/preset/${state.preset}`:`#model/${m.id}`);$$('[data-preset-choice]').forEach(e=>{const active=Number(e.dataset.presetChoice)===state.preset;e.classList.toggle('active',active);e.setAttribute('aria-pressed',String(active));});state.params=sanitize(state.model,state.model.presets[state.preset].values);state.time=0;state.scan=null;state.fit=null;$('#parameter-controls').innerHTML=paramControls(state.model);syncParamAvailability();renderGuide();state.result=safeCompute();renderMetrics();renderAnalysis();}
  function paramInput(e){if(!e.target.dataset.param&&!e.target.dataset.number)return;const key=e.target.dataset.param||e.target.dataset.number,def=state.model.params.find(p=>p.key===key);if(!def)return;let value=e.target.value;if(def.options){value=def.options.find(x=>String(x.value)===value)?.value??def.value;}else{if(value===''||!Number.isFinite(Number(value)))return;if(e.target.dataset.number&&Number.isInteger(def.step)&&def.step>=1&&e.target.validity.stepMismatch)return;value=Number(value);if(value<def.min||value>def.max){if(e.target.dataset.number)return;value=Math.min(def.max,Math.max(def.min,value));}}state.params[key]=value;syncParamAvailability();$$('[data-param],[data-number]',$('#parameter-controls')).filter(x=>(x.dataset.param||x.dataset.number)===key&&x!==e.target).forEach(x=>x.value=value);state.time=0;state.scan=null;state.fit=null;refreshResult(true);if(state.tab==='scan'||state.tab==='compare'||state.tab==='theory')renderAnalysis();}
@@ -442,7 +495,7 @@
  });
  document.addEventListener('visibilitychange',()=>{state.lastFrame=0;});window.addEventListener('resize',()=>{drawPreviews();drawChart();if(state.page==='model')renderMetrics();});window.addEventListener('popstate',route);
  function route(){const hash=location.hash.slice(1).split('/');if(hash[0]==='model'&&hash[1]){const hasPreset=hash[2]==='preset'&&/^[0-2]$/.test(hash[3]||'');const preset=hasPreset?Number(hash[3]):0;
-   if(state.page!=='model'||state.model?.id!==hash[1]||state.preset!==preset)openModel(hash[1],preset,null,false);}else if(['library','projects','home'].includes(hash[0])){state.page=hash[0];state.filter=['upper','lower'].includes(hash[1])?hash[1]:Number(hash[1])>=1&&Number(hash[1])<=16?Number(hash[1]):'all';render();}else{state.page='home';render();}}
+   if(state.page!=='model'||state.model?.id!==hash[1]||state.preset!==preset)openModel(hash[1],preset,null,false);}else if(['library','projects','home'].includes(hash[0])){const filter=['upper','lower'].includes(hash[1])?hash[1]:Number(hash[1])>=1&&Number(hash[1])<=16?Number(hash[1]):'all';if(state.page===hash[0]&&state.filter===filter&&document.body.dataset.page===hash[0]&&$('#app').firstElementChild)return;state.page=hash[0];state.filter=filter;render();}else{state.page='home';render();}}
  for(let i=1;i<=16;i++){const b=document.createElement('button');b.dataset.chapter=i;b.innerHTML=`<span class="chapter-num">${String(i).padStart(2,'0')}</span>${esc(chapters[i])}`;$(i<=8?'#upper-nav':'#lower-nav').append(b);}$('#nav-count').textContent=models.length;hydrateIcons();
  window.PhysicsStudio={models,state,openModel,go,sanitize,refreshResult,renderAnalysis,runScan,runFit,render,fmt,refreshLanguage(){drawChart();if(state.sceneView==='2d')drawModel($('#scene'),state.model,state.params,state.time);}};
  if(!models.length){$('#app').innerHTML='<div class="loading-note">模型组件尚未加载。请完整解压软件文件夹后打开 index.html。</div>';}else route();if(new URLSearchParams(location.search).get('exhibit')==='1'&&['magnetic-orbit','photoelectric-effect'].includes(state.model?.id)&&!state.presentation)$('#presentation')?.click();requestAnimationFrame(animate);

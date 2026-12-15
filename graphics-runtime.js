@@ -39,11 +39,12 @@ function warmModel(id=current()?.model?.id,intent=false){
  warm={id,control,timer,promise};
 }
 // Prepare one selected file, without activating WebGL or changing the route.
-let intentTimer,intentTarget,intentPage,programHint;
+let intentTimer,intentTarget,programHint;
+const preparedPages=new WeakSet();
 function stopIntent(){clearTimeout(intentTimer);intentTarget=null;}
 function prepare(event){
  const target=event.target.closest?.('[data-open],a[href^="#model/"]');
- if(!target||!target.closest("#app")||target===intentTarget||loading||failed||current()?.page==='model')return;
+ if(!target||target.dataset.returnFocus||!target.closest("#app")||target===intentTarget||loading||failed||current()?.page==='model')return;
  const net=navigator.connection;
  if(document.hidden||!matchMedia('(hover:hover) and (pointer:fine)').matches||
     net?.saveData||/2g|3g/.test(net?.effectiveType)||net?.downlink<2||event.pointerType==='touch')return;
@@ -52,9 +53,9 @@ function prepare(event){
  stopIntent();intentTarget=target;
  intentTimer=setTimeout(()=>{
   const page=document.querySelector('#app')?.firstElementChild;
-  if(!page||page===intentPage||!target.isConnected||engine?.hasAsset(id)||loading||current()?.page==='model'||document.hidden)return;
+  if(!page||preparedPages.has(page)||!target.isConnected||engine?.hasAsset(id)||loading||current()?.page==='model'||document.hidden)return;
   if(!(target.matches(':hover')||document.activeElement===target))return;
-  intentPage=page;warmModel(id,true);
+  preparedPages.add(page);warmModel(id,true);
   // A preload only downloads bytes. Capability probing and execution wait for selection.
   if(!engine&&!programHint&&window.WebGL2RenderingContext&&window.WeakRef&&window.FinalizationRegistry){
    programHint=document.createElement('link');
@@ -74,7 +75,7 @@ profile.takeWarm=id=>{
  const task=warm;warm=null;clearTimeout(task.timer);return task;
 };
 function applyView(mode){if(mode==='2d')cancelWarm();const h=document.querySelector('#sculpture-host'),c=document.querySelector('#scene');if(h)h.hidden=mode==='2d';if(c)c.style.visibility=mode==='2d'?'visible':'hidden';if(mode==='2d')engine?.cancelPendingAssets?.(null);engine?.setView(mode);}
-function twoD(){queueMicrotask(()=>{if(current()?.page==='model')document.querySelector('[data-scene-view="2d"]')?.click();});}
+function twoD(){queueMicrotask(()=>{if(current()?.page==='model')document.querySelector('button[data-scene-view="2d"]')?.click();});}
 function notice(state,force=false){
  const panel=document.querySelector('.scene-panel');if(!panel)return;
  let box=panel.querySelector('.graphics-notice');
@@ -84,7 +85,7 @@ function notice(state,force=false){
  if(!box){box=document.createElement('aside');box.className='graphics-notice';box.dataset.languageIgnore='';box.setAttribute('role','status');panel.querySelector('.spatial-toolbar')?.after(box);}
  const message=state==='lost'?'三维显示暂时中断，正在恢复。你可以继续二维分析。':state==='asset'?'器件资源未能完整载入，可以重试或继续二维分析。':'此设备暂不能打开交互三维，已为你显示可操作的二维分析。';
  box.replaceChildren();const p=document.createElement('p');p.textContent=t(message);const actions=document.createElement('div');
- const retry=document.createElement('button');retry.type='button';retry.textContent=t('重新尝试三维');retry.onclick=()=>{failed=false;if(engine)engine.retry?.();else loading=null;chosen='';profile.mode='pending';document.querySelector('[data-scene-view="3d"]')?.click();};
+ const retry=document.createElement('button');retry.type='button';retry.textContent=t('重新尝试三维');retry.onclick=()=>{failed=false;if(engine)engine.retry?.();else loading=null;chosen='';profile.mode='pending';document.querySelector('button[data-scene-view="3d"]')?.click();};
  const picture=document.createElement('a');picture.href='48-model-review.html';picture.textContent=t('查看器件图库');
  const analysis=document.createElement('button');analysis.type='button';analysis.textContent=t('继续二维分析');analysis.onclick=twoD;actions.append(analysis,retry,picture);box.append(p,actions);
 }
@@ -95,7 +96,7 @@ function preview(show){
  const key=current().model.id+'-p'+current().preset;
  if(box?.dataset.key===key)return;
  box?.remove();
- box=document.createElement('div');box.dataset.key=key;box.className='graphics-preview';box.dataset.languageIgnore='';const image=document.createElement('img'),s=current();image.src='assets/exhibit-gallery/'+s.model.id+'-p'+s.preset+'.webp';image.alt=t('器件结构预览');
+ box=document.createElement('div');box.dataset.key=key;box.className='graphics-preview';box.dataset.languageIgnore='';const image=document.createElement('img'),s=current();image.src='assets/exhibit-gallery/'+s.model.id+'-p'+s.preset+'.webp?v=36';image.alt=t('器件结构预览');
  const text=document.createElement('p');text.textContent=t('正在载入交互三维，实验参数已准备好');const button=document.createElement('button');button.type='button';button.textContent=t('先看二维分析');button.onclick=twoD;box.append(image,text,button);h.append(box);
 }
 function fail(reason){cancelWarm();failed=true;profile.mode='2d';preview(false);notice(reason||'unavailable');twoD();}
@@ -161,7 +162,7 @@ for(const name of ['reset','detail','photograph','toggleLabels','refreshLanguage
 window.PhysicsSculpture=bridge;
 document.addEventListener('physics-studio:graphics',event=>{if(event.detail.runtimeId!==bridge.runtimeId)return;if(event.detail.state==='lost'){preview(false);notice('lost');}});
 document.addEventListener('physics-studio:language',()=>{if(noticeState)notice(noticeState,true);});
-function suspend(){if(document.hidden||current()?.page!=='model'||current()?.model?.id!==warm?.id)cancelWarm();if(!current()||current().page!=='model'||document.hidden)engine?.cancelPendingAssets?.(null);}
+function suspend(){stopIntent();if(document.hidden||current()?.page!=='model'||current()?.model?.id!==warm?.id)cancelWarm();if(!current()||current().page!=='model'||document.hidden)engine?.cancelPendingAssets?.(null);}
 window.addEventListener('hashchange',()=>setTimeout(suspend,0));document.addEventListener('visibilitychange',suspend);window.addEventListener('pagehide',suspend);
 window.addEventListener('pageshow',event=>{if(event.persisted&&engine){engine.refreshLanguage();}});
 })();

@@ -56,5 +56,28 @@
     "scene-annotations.js",
     "guide-routes.js",
     "studio.js"
+  ],
+  "catalogue": [
+    "models/upper.js",
+    "models/waves-thermal.js",
+    "models/modern.js",
+    "language-ui.js",
+    "language-science.js",
+    "language-models.js",
+    "language-details.js",
+    "language-upper.js",
+    "language-waves.js",
+    "language-thermal-optics.js",
+    "language-modern.js",
+    "language-nuclear.js",
+    "language-results.js",
+    "language-apparatus.js",
+    "language-wave-apparatus.js",
+    "language-modern-apparatus.js",
+    "language-export.js",
+    "language-workflow.js",
+    "language-supplement.js",
+    "language.js",
+    "catalogue.js"
   ]
 }

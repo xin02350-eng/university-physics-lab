@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "build": "node pack-models.cjs && node build-runtime.cjs",
+    "test:library": "node tests/test-library.cjs",
     "test:idle": "node tests/test-idle.cjs",
     "test:boot": "node tests/test-boot.cjs",
     "test:intent": "node tests/test-intent.cjs",

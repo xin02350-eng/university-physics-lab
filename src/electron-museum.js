@@ -82,8 +82,8 @@ function mountInterface(host,model,onView,section){
   wrap.append(mode);
   mode.addEventListener('click',event=>{
    const button=event.target.closest('[data-section]');
-   if(button){document.querySelector('[data-scene-view="3d"]')?.click();mode.onMuseumView?.(button.dataset.section==='true');}
-   if(event.target.closest('[data-gun-view]')){document.querySelector('[data-scene-view="3d"]')?.click();mode.onMuseumView?.(true);document.querySelector('#precision-detail')?.click();}
+   if(button){document.querySelector('button[data-scene-view="3d"]')?.click();mode.onMuseumView?.(button.dataset.section==='true');}
+   if(event.target.closest('[data-gun-view]')){document.querySelector('button[data-scene-view="3d"]')?.click();mode.onMuseumView?.(true);document.querySelector('#precision-detail')?.click();}
   });
  }
  let key=wrap.querySelector('.museum-vector-key');
@@ -211,7 +211,7 @@ export function createMuseumExhibit(A,root,model,host,options){
  root.updateMatrixWorld(true);mount(host);apply();
  let controller;
  const onResult=event=>{
-  if(event.detail.modelId===model.id&&(window.PhysicsCompatibility?.adjusting?.()||document.querySelector('[data-scene-view="2d"].active')))controller.update(event.detail.params,event.detail.result);
+  if(event.detail.modelId===model.id&&(window.PhysicsCompatibility?.adjusting?.()||document.querySelector('button[data-scene-view="2d"].active')))controller.update(event.detail.params,event.detail.result);
  };
  controller={
   get section(){return section;},
